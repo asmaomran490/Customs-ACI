@@ -7,7 +7,7 @@ The React landing page links to two self-contained interactive demos:
 - **Customs back office** — officer, supervisor, manager, and administrator workflows.
 - **Customer portal** — client registration and company-service workflows.
 
-The original demo pages live in `public/prototypes/` and remain directly accessible at `/prototypes/back-office.html` and `/prototypes/customer-portal.html`.
+The original demo pages live in `public/prototypes/` and remain directly accessible at `/Customs-ACI/prototypes/back-office.html` and `/Customs-ACI/prototypes/customer-portal.html` on GitHub Pages.
 
 ## Development
 
@@ -24,6 +24,8 @@ npm run preview
 ```
 
 Tailwind CSS is available through the Vite plugin. The React workspace uses Lucide icons; the standalone demos need no build step.
+
+GitHub Pages is deployed from `main` by the workflow in `.github/workflows/deploy.yml`.
 
 All demo records are illustrative. Changes stay in the browser and are not submitted to a customs system.
 

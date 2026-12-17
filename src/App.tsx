@@ -14,7 +14,7 @@ const workspaces = [
     title: "Customs back office",
     description:
       "Review client registrations, manage the officer queue, and handle supervisory and manager decisions.",
-    href: "/prototypes/back-office.html",
+    href: `${import.meta.env.BASE_URL}prototypes/back-office.html`,
     label: "Officer · Supervisor · Manager · Admin",
     icon: ClipboardCheck,
     tone: "blue",
@@ -23,7 +23,7 @@ const workspaces = [
     title: "Customer portal",
     description:
       "Explore the client registration journey, company workspace, renewals, amendments, and representative cards.",
-    href: "/prototypes/customer-portal.html",
+    href: `${import.meta.env.BASE_URL}prototypes/customer-portal.html`,
     label: "Registration · Company services",
     icon: Building2,
     tone: "teal",
