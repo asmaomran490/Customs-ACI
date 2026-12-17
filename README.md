@@ -1,14 +1,30 @@
-# Bayan ACI Customs Prototypes
+# Bayan ACI Customs Workspace
 
-Standalone interactive prototypes for the Bayan ACI customs platform:
+Vite + React + TypeScript workspace for the Bayan ACI customs prototypes.
 
-- [`index.html`](index.html) — customs back-office workflows for officers, supervisors, managers, and administrators.
-- [`customer-portal.html`](customer-portal.html) — client registration and company portal workflows.
+The React landing page links to two self-contained interactive demos:
 
-## Run locally
+- **Customs back office** — officer, supervisor, manager, and administrator workflows.
+- **Customer portal** — client registration and company-service workflows.
 
-Open either HTML file in a modern browser. No build step or package installation is required. The pages use Poppins from Google Fonts when available and fall back to system fonts.
+The original demo pages live in `public/prototypes/` and remain directly accessible at `/prototypes/back-office.html` and `/prototypes/customer-portal.html`.
 
-The prototypes use illustrative sample data and in-browser state; they are not connected to a customs system and do not persist changes.
+## Development
+
+```sh
+npm install
+npm run dev
+```
+
+## Production build
+
+```sh
+npm run build
+npm run preview
+```
+
+Tailwind CSS is available through the Vite plugin. The React workspace uses Lucide icons; the standalone demos need no build step.
+
+All demo records are illustrative. Changes stay in the browser and are not submitted to a customs system.
 
 All records are illustrative demo data. The prototype does not connect to a customs system or persist changes.
