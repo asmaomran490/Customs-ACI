@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayan ACI customs back office prototype</title>
+<meta name="claude:search" content="A clickable prototype of the customs back office for client registration in the Bayan ACI platform. Officers search their requests, review a request and return, reject or approve it; supervisors track the queue and transfer requests; managers handle holds; administrators maintain lists of values, mappings, parameters, the workflow hierarchy, the service catalog and amendment rules. Deep blue gradient side menu with a white main panel, like a government e-services back office.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111827;--txt:#1f2937;--mut:#64748b;--line:#d5dde7;--soft:#f8fafc;--sline:#e6ebf1;--blue:#0b5a8c;--act:#2f80c8;--red:#e11d48;--ok:#15803d;--okbg:#dcfce7;--warn:#92400e;--warnbg:#fef3c7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--txt);font:14px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;background:linear-gradient(180deg,#0a5b96 0,#063b68 30%,#022246 65%,#001a33 100%) fixed}
+h1,h2,h3{margin:0;line-height:1.2}a{color:var(--act);text-decoration:none}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid #7cb7ea;outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.shell{min-height:100vh;display:flex;flex-wrap:wrap}
+aside{flex:0 1 290px;color:#fff;padding:28px 20px 22px;display:flex;flex-direction:column;gap:20px}
+.logo{font-size:25px;font-weight:600;padding:0 8px}.logo span{color:#f0525a;font-size:17px;margin-left:4px}.logo small{display:block;font-size:11.5px;font-weight:600;color:#f0525a;text-transform:uppercase;margin-top:4px}
+.who{display:flex;gap:12px;align-items:center;background:rgb(255 255 255/.1);border-radius:12px;padding:12px 14px}
+.who .av{flex:0 0 40px;height:40px;border-radius:50%;background:#2f80c8;display:grid;place-items:center;font-weight:600}
+.who b{display:block;font-size:14px}.who small{font-size:12px;color:#b9c9da}
+nav.menu{display:flex;flex-direction:column;gap:2px}
+nav.menu .grp{font-size:11px;font-weight:600;color:#8fa4ba;text-transform:uppercase;margin:12px 10px 4px}
+nav.menu a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;color:#d6e2ee;font-size:14px}
+nav.menu a:hover{background:rgb(255 255 255/.07)}nav.menu a.on{background:#2f80c8;color:#fff;font-weight:600}
+nav.menu a em{margin-left:auto;font-style:normal;font-size:11.5px;background:#f0525a;color:#fff;border-radius:999px;padding:0 8px}
+.demo{margin-top:auto;background:rgb(255 255 255/.06);border:1px dashed rgb(255 255 255/.3);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.demo label{font-size:12px;color:#cfe0f1}.demo select{height:40px;border-radius:8px;border:1px solid rgb(255 255 255/.35);background:#0c3d69;color:#fff;padding:0 10px}
+.copy{font-size:12px;color:#8fa4ba;padding:0 8px}
+.panel{flex:999 1 640px;background:#fff;border-radius:24px;margin:14px;padding:26px 28px 24px;display:flex;flex-direction:column;gap:18px}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.ph small{font-size:12.5px;font-weight:600;color:var(--blue)}.ph h2{font-size:22px;font-weight:600;color:var(--ink);margin:3px 0}.ph p{margin:0;font-size:13px;color:var(--mut)}
+.sec{background:var(--soft);border:1px solid var(--sline);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.sh{display:flex;gap:14px;align-items:center}.sh .ic{flex:0 0 38px;height:38px;border-radius:50%;background:#dcebf8;color:var(--blue);display:grid;place-items:center}
+.sh h3{font-size:16px;font-weight:600;color:var(--blue)}.sh p{margin:0;font-size:13px;color:#4b5563}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:12px 16px;align-items:end}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}@media(max-width:700px){.g2{grid-template-columns:minmax(0,1fr)}}
+.f{display:flex;flex-direction:column;gap:6px}.f.full{grid-column:1/-1}
+.f>label,.lb{font-size:13px;color:var(--txt)}.req{color:var(--red)}
+.in{width:100%;height:42px;border:1px solid var(--line);border-radius:6px;padding:0 14px;background:#fff;color:var(--ink);font-size:14.5px}
+.in::placeholder{color:#94a3b8}.in:focus{outline:none;border-color:var(--act);box-shadow:0 0 0 3px rgb(47 128 200/.15)}
+select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:34px}
+textarea.in{height:88px;padding:10px 14px;resize:vertical}.in:disabled,.in[readonly]{background:#f1f5f9;color:#475569}
+.f.err .in{border-color:var(--red)}.msg{font-size:12px;color:var(--red)}
+.hint{font-size:11.5px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:8px;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.dark{background:#0f172a;border-color:#0f172a;color:#fff}.btn.grey{background:#f1f5f9;border-color:#f1f5f9;color:#334155;font-weight:500}
+.btn.ok{background:#15803d;border-color:#15803d;color:#fff}.btn.no{background:#fff;border-color:#fecdd3;color:var(--red)}.btn.amb{background:#fff;border-color:#fcd34d;color:#92400e}
+.btn.sm{min-height:34px;padding:0 12px;font-size:12.5px}
+.btn:disabled{background:#e5e7eb;border-color:#e5e7eb;color:#9ca3af;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--act);font-weight:600;cursor:pointer;font-size:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.end{justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;background:#f1f5f9;color:#475569}
+.p-blue{background:#e0edfb;color:#0b5a8c}.p-amb{background:var(--warnbg);color:var(--warn)}.p-red{background:#ffe4e6;color:#be123c}.p-ok{background:var(--okbg);color:var(--ok)}.p-vio{background:#ede9fe;color:#5b21b6}
+.aeo{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;color:#7c2d12;background:#fed7aa;border-radius:4px;padding:0 5px;margin-left:6px}
+.tw{overflow-x:auto;border:1px solid var(--sline);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f8fafc;color:#475569;font-weight:600;font-size:12.5px;text-align:start;padding:11px 12px;border-bottom:1px solid var(--sline);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #eef2f6;vertical-align:middle}tr:last-child td{border-bottom:0}
+td.late{color:var(--red);font-weight:600}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.cnt div{background:#fff;border:1px solid var(--sline);border-radius:14px;padding:14px 18px}.cnt span{font-size:12.5px;color:var(--mut)}.cnt b{display:block;font-size:28px;font-weight:600;color:var(--ink);line-height:1.2}
+.info{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:12px 18px;background:#f1f6fb;border:1px solid #dbe7f3;border-radius:12px;padding:14px 18px}
+.info span{font-size:12px;color:var(--mut);display:block}.info b{font-size:13.5px;color:var(--ink);font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px 18px}.kv span{font-size:12px;color:var(--mut);display:block}.kv b{font-size:13.5px;font-weight:500;color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px 4px;border-bottom:1px solid var(--sline)}.tabs button{flex:0 0 auto}
+.tabs button{border:0;background:none;padding:10px 14px;font-size:13.5px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--blue);font-weight:600;border-bottom-color:var(--blue)}
+.note{display:flex;gap:10px;align-items:flex-start;background:#eff6ff;border:1px solid #cfe2fb;border-radius:10px;padding:12px 16px;font-size:13px;color:#1d4ed8}
+.note.amb{background:var(--warnbg);border-color:#fde68a;color:var(--warn)}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:38px;border:1px solid var(--line);border-radius:999px;font-size:13px;cursor:pointer;background:#fff}
+.chk label:has(input:checked){border-color:var(--act);background:#eef6fd;color:var(--blue);font-weight:600}
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}.sw input{position:absolute;opacity:0}
+.sw i{width:40px;height:22px;border-radius:999px;background:#cbd5e1;position:relative;transition:.2s}.sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:#2f80c8}.sw input:checked+i::after{left:21px}.sw input:focus-visible+i{outline:3px solid #7cb7ea}
+.chg td.new{background:#ecfdf5;color:#065f46;font-weight:600}
+.actbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding-top:14px;border-top:1px solid #e5e7eb}
+dialog{border:0;border-radius:18px;padding:24px;width:min(560px,94vw);color:var(--txt);max-height:90vh}dialog.wide{width:min(900px,96vw)}dialog::backdrop{background:rgb(2 20 40/.6)}
+dialog h3{font-size:19px;font-weight:600;color:var(--ink)}
+#toast{position:fixed;inset-inline:0;top:18px;margin:auto;width:max-content;max-width:92vw;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;font-size:13.5px;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:none}#toast.bad{background:#be123c}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.pick{display:flex;flex-direction:column;gap:6px}.pick button{display:flex;justify-content:space-between;gap:10px;text-align:start;border:1px solid var(--sline);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13.5px}.pick button:hover{border-color:var(--act)}
+@media(max-width:900px){aside{flex-basis:100%}.panel{margin:0;border-radius:24px 24px 0 0;padding:22px 14px}}
+nav.menu .sub{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 30px;border-left:1px solid rgb(255 255 255/.18);padding-left:8px}
+nav.menu .sub a{padding:7px 10px;font-size:13px}nav.menu a.open{color:#fff;font-weight:600}
+nav.menu a em.zero{background:rgb(255 255 255/.15);color:#cfe0f1}
+.cnt .sc{background:#fff;border:1px solid var(--sline);border-radius:14px;padding:14px 18px;text-align:start;cursor:pointer;font:inherit;color:inherit}.cnt .sc:hover{border-color:var(--act)}
+.cnt .sc span{font-size:12.5px;color:var(--mut)}.cnt .sc b{display:block;font-size:28px;font-weight:600;color:var(--ink);line-height:1.2}.cnt .sc.bad b{color:var(--red)}
+.note.vio{background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6}
+.kv .chgd{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:6px 10px}.kv .chgd em{font-style:normal;font-size:10.5px;font-weight:700;color:#047857;background:#d1fae5;border-radius:4px;padding:0 5px;margin-left:4px}.kv .chgd s{color:#9ca3af}
+.tabs .mk{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:999px;background:#059669;color:#fff;font-size:11px;font-weight:700;margin-left:4px;padding:0 5px}
+.int{display:inline-block;background:#fef9c3;color:#713f12;border-radius:6px;padding:2px 8px;font-size:12px}
+.preview{height:320px;border:1px dashed var(--line);border-radius:12px;background:repeating-linear-gradient(0deg,#fff 0 22px,#f8fafc 22px 23px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mut);margin-top:12px}
+.flagc{display:inline-grid;place-items:center;width:30px;height:20px;border-radius:3px;background:#e2e8f0;color:#334155;font-size:10.5px;font-weight:700}
+.chk1{display:flex;gap:8px;align-items:center;font-size:13.5px;min-height:42px;cursor:pointer}.chk1 input{width:18px;height:18px}
+b.hl{color:#047857}
+.info span.pill,.info span.aeo,.kv span.pill{display:inline-flex;width:auto}.info b span:not(.pill):not(.aeo){font-size:inherit;display:inline;color:inherit}
+</style>
+<div class="shell"><aside id="side"></aside><main class="panel" id="main"></main></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><div id="dlgB"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IP={inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',queue:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',pay:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',award:'<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',list:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',tree:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',down:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',building:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5a3.5 3.5 0 0 1 7 0M15 10h3M15 13h3"/>',check:'<path d="m5 12 5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const ic=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s?` style="${s}"`:''}>${IP[n]}</svg>`;
+
+/* ---- dates ---- */
+const now=new Date();const H=h=>new Date(now.getTime()+h*36e5);const D=d=>H(d*24);
+const f2=n=>String(n).padStart(2,'0');
+const fD=d=>d?`${f2(d.getDate())}/${f2(d.getMonth()+1)}/${d.getFullYear()}`:'—';
+const fDT=d=>d?`${fD(d)} ${f2(d.getHours())}:${f2(d.getMinutes())}`:'—';
+const iso=d=>`${d.getFullYear()}-${f2(d.getMonth()+1)}-${f2(d.getDate())}`;
+const pD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const waitT=d=>{const h=Math.max(0,(Date.now()-d)/36e5);return`${Math.floor(h/24)} d ${Math.floor(h%24)} h`};
+
+Object.assign(IP,{home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',team:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0"/>',refer:'<path d="M12 19V5M6 11l6-6 6 6"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/>',chev:'<path d="m9 6 6 6-6 6"/>'});
+
+/* ---- people: workflow hierarchy (CR-19) ---- */
+const U={ahmed:{n:'Ahmed Al Mansoori',r:'Officer',to:'sara',av:true},fatima:{n:'Fatima Al Hammadi',r:'Officer',to:'sara',av:true},khalid:{n:'Khalid Al Nuaimi',r:'Officer',to:'sara',av:false},omar:{n:'Omar Al Dhaheri',r:'Officer',to:'hamad',av:true},noura:{n:'Noura Al Zaabi',r:'Officer',to:'hamad',av:true},sara:{n:'Sara Al Ketbi',r:'Supervisor',to:'mohammed',av:true},hamad:{n:'Hamad Al Suwaidi',r:'Supervisor',to:'mohammed',av:true},mohammed:{n:'Mohammed Al Shamsi',r:'Manager',to:'',av:true}};
+const OTHERS={hessa:'Hessa Al Mazrouei',rashid:'Rashid Al Blooshi'};
+/* permissions: hold = Hold Client, rel = Release Hold, aeo = AEO status, ext = extend payment */
+const ROLES={officer:{u:'ahmed',t:'Registration Officer',perm:['hold','aeo']},supervisor:{u:'sara',t:'Registration Supervisor',perm:['hold','ext']},manager:{u:'mohammed',t:'Registration Manager',perm:['hold','rel','ext']},finance:{u:'',n:'Yousef Al Ali',t:'Finance user · Hold Client',perm:['hold']},admin:{u:'',n:'Reem Al Marzouqi',t:'Customs System Administrator',perm:[]}};
+const TYPES=[['new','New Registration'],['renewal','Renewal'],['amendment','Amendment'],['card','Representative Card']];
+const tName=k=>(TYPES.find(t=>t[0]===k)||[])[1];
+let role='officer';const me=()=>ROLES[role].u;const myName=()=>ROLES[role].u?U[ROLES[role].u].n:ROLES[role].n;const can=p=>ROLES[role].perm.includes(p);
+const teamOf=u=>{const x=U[u];if(!x)return[];if(x.r==='Manager')return Object.keys(U).filter(k=>U[k].r!=='Manager');return Object.keys(U).filter(k=>U[k].to===u)};
+
+/* ---- parameters (CR-19) ---- */
+const P={draft:10,resp:5,remind:3,pay:15,fee:'500.00',max:5,topen:4,done:{new:24,renewal:16,amendment:16,card:8},delExp:30,days:[0,1,2,3,4],from:'07:30',to:'15:30',hol:[[iso(D(-13)),'UAE National Day'],[iso(D(-12)),'UAE National Day holiday']],codeLen:6,otp:5,file:5,holdAppr:true};
+
+
+/* ---- lists of values (CR-17) — sample values ---- */
+const mk=(p,a)=>a.map(([en,ar],i)=>({c:p+f2(i+1),en,ar,a:true}));
+const LOV={
+ 'Registration Types':mk('RT',[['Local Company','شركة محلية'],['Foreign Company (ACI)','شركة أجنبية (ACI)']]),
+ 'License Types':mk('LT',[['Commercial License','رخصة تجارية'],['Professional License','رخصة مهنية'],['Industrial License','رخصة صناعية'],['Freezone License','رخصة منطقة حرة'],['Govt. Notification License','رخصة بإشعار حكومي'],['Govt. Decree','مرسوم حكومي'],['SMEs','المشاريع الصغيرة والمتوسطة']]),
+ 'Business Roles':mk('BR',[['Importer (Commercial)','مستورد (تجاري)'],['Exporter (Commercial)','مصدر (تجاري)'],['Importer (Professional)','مستورد (مهني)'],['Exporter (Professional)','مصدر (مهني)'],['Importer (Industrial)','مستورد (صناعي)'],['Air Cargo Agent','وكيل شحن جوي'],['Airline','شركة طيران'],['Airline Agent','وكيل شركة طيران'],['Shipping Line','خط ملاحي'],['Shipping Line Shipping Agent','وكيل خط ملاحي'],['Shipping Agent','وكيل شحن'],['Freight Forwarder','وكيل شحن بضائع'],['Cargo Handler','مناول بضائع'],['Courier','بريد سريع'],['Free Zone','منطقة حرة'],['Cargo Terminal Operator (CTO)','مشغل محطة بضائع'],['Cargo Ground Handler','مناول أرضي للبضائع']]),
+ 'Business Activities':mk('BA',[['General trading','تجارة عامة'],['Food and beverages','أغذية ومشروبات'],['Vehicles and spare parts','مركبات وقطع غيار'],['Electronics','إلكترونيات'],['Chemicals','مواد كيميائية'],['Medical products','منتجات طبية'],['Building materials','مواد بناء'],['Textiles and garments','منسوجات وملابس'],['Air freight services','خدمات الشحن الجوي'],['Sea freight services','خدمات الشحن البحري']]),
+ 'Document Types':mk('DT',[['Trade license copy','نسخة الرخصة التجارية'],['Owner / partner ID copies','نسخ هويات الملاك'],['Memorandum of association','عقد التأسيس'],['Authorization letter','خطاب تفويض'],['Certificate of incorporation','شهادة التأسيس'],['Free zone license copy','نسخة رخصة المنطقة الحرة'],['Official notification letter','خطاب إشعار رسمي'],['Copy of the decree','نسخة المرسوم'],['AEO certificate','شهادة المشغل الاقتصادي المعتمد'],['Other','أخرى']]),
+ 'Rejection Reasons':mk('RR',[['Invalid or expired license','رخصة غير صالحة أو منتهية'],['Documents do not match the entered data','المستندات لا تطابق البيانات'],['Company already registered','الشركة مسجلة مسبقاً'],['Information still incomplete after the response period','البيانات غير مكتملة بعد مهلة الرد'],['Other','أخرى']]),
+ 'Hold Reasons':mk('HR',[['Outstanding payment','مبالغ مستحقة'],['Under investigation','قيد التحقيق'],['Court order','أمر قضائي'],['Other','أخرى']]),
+ 'Representative Card Verification Checklist':mk('VC',[['CID clearance','موافقة إدارة التحريات'],['Internal security clearance','موافقة الأمن الداخلي']])};
+const act=l=>LOV[l].filter(v=>v.a).map(v=>v.en);
+
+/* ---- mappings (CR-18) — license → roles from Mahmoud's reference sheet ---- */
+const FOREIGN='Foreign Company (ACI)';
+const MAPR={'Commercial License':['Importer (Commercial)','Exporter (Commercial)','Air Cargo Agent','Airline','Airline Agent','Shipping Line','Shipping Line Shipping Agent','Shipping Agent','Freight Forwarder','Cargo Handler','Courier'],'Professional License':['Importer (Professional)','Exporter (Professional)'],'Industrial License':['Exporter (Commercial)','Importer (Industrial)'],'Freezone License':['Free Zone'],'Govt. Notification License':['Importer (Professional)','Exporter (Professional)'],'Govt. Decree':['Importer (Professional)','Exporter (Professional)','Cargo Terminal Operator (CTO)','Cargo Ground Handler'],'SMEs':[],[FOREIGN]:['Airline','Airline Agent','Shipping Line','Shipping Line Shipping Agent','Shipping Agent','Freight Forwarder']};
+const MAPA={};act('Business Roles').forEach(r=>MAPA[r]=/Air|Ship|Freight|Courier|Cargo/.test(r)?['Air freight services','Sea freight services']:['General trading','Food and beverages','Electronics']);
+const MAPD={'Commercial License':[['Trade license copy',1],['Owner / partner ID copies',1],['Memorandum of association',0],['Authorization letter',0]],'Professional License':[['Trade license copy',1],['Owner / partner ID copies',1]],'Industrial License':[['Trade license copy',1],['Owner / partner ID copies',1]],'Freezone License':[['Free zone license copy',1],['Owner / partner ID copies',1]],'Govt. Notification License':[['Official notification letter',1]],'Govt. Decree':[['Copy of the decree',1]],'SMEs':[['Trade license copy',1]],[FOREIGN]:[['Certificate of incorporation',1],['Authorization letter',1]]};
+
+/* ---- registered companies ---- */
+const lic=(no,y)=>[{no,iss:D(-30),from:D(-30),to:D(335),st:'Active',rq:'2026000102',ap:D(-29)},{no,iss:D(-395),from:D(-395),to:D(-30),st:'Previous',rq:'',ap:null}];
+const C=[
+ {code:'AE-100982',n:'Desert Rose Foodstuff Trading LLC',st:'Active',lt:'Commercial License',lic:lic('1028834'),aeo:[],holds:[]},
+ {code:'AE-101577',n:'Emirates Link Shipping Services LLC',st:'Active',lt:'Commercial License',lic:lic('1033120'),aeo:[{s:D(-280),e:null,by:'Ahmed Al Mansoori',rem:'Certified by the national AEO program'}],holds:[]},
+ {code:'AE-104233',n:'Al Noor Logistics LLC',st:'Suspended',reason:'License not renewed',since:D(-20),lt:'Commercial License',lic:[{no:'1019907',iss:D(-400),from:D(-400),to:D(-35),st:'Active',rq:'',ap:null}],aeo:[],holds:[]},
+ {code:'AE-102345',n:'Falcon Freight Forwarding LLC',st:'Active',lt:'Commercial License',lic:lic('1041766'),aeo:[{s:D(-500),e:null,by:'Fatima Al Hammadi',rem:''}],holds:[]},
+ {code:'AE-103310',n:'Hatta Building Materials LLC',st:'On Hold',prev:'Active',reason:'Outstanding payment',since:D(-6),lt:'Commercial License',lic:lic('1050211'),aeo:[],holds:[{on:D(-6),reason:'Outstanding payment',by:'Yousef Al Ali',rem:'Unpaid customs charges for three months.',rel:null}]},
+ {code:'AE-105021',n:'Coral Bay Marine Services LLC',st:'On Hold',prev:'Suspended',reason:'Under investigation',since:D(-15),lt:'Commercial License',lic:[{no:'1062004',iss:D(-420),from:D(-420),to:D(-25),st:'Active',rq:'',ap:null}],aeo:[],holds:[{on:D(-15),reason:'Under investigation',by:'Hessa Al Mazrouei',rem:'Case referred by the investigation department.',rel:null}]},
+ {code:'AE-101120',n:'Sahara Auto Parts Trading LLC',st:'Suspended',reason:'License not renewed',since:D(-45),lt:'Commercial License',lic:[{no:'1012875',iss:D(-430),from:D(-430),to:D(-60),st:'Active',rq:'',ap:null}],aeo:[],holds:[]},
+ {code:'AE-106004',n:'Mirdif Textiles LLC',st:'Active',lt:'Commercial License',lic:lic('1071190'),aeo:[],holds:[]},
+ {code:'FR-200417',n:'Hanse Air Logistics GmbH',st:'Active',lt:FOREIGN,lic:[],aeo:[],holds:[]}];
+const co=code=>C.find(c=>c.code===code);
+const HR=[{id:'H2026000031',co:'AE-106004',reason:'Outstanding payment',rem:'Unpaid customs charges for three months; finance reminders were not answered.',by:'Yousef Al Ali (Finance)',on:H(-26),st:'Pending Approval',docs:['finance-statement.pdf']},{id:'H2026000030',co:'AE-100982',reason:'Under investigation',rem:'Shipment under review by the investigation department.',by:'Hessa Al Mazrouei (Investigation)',on:H(-50),st:'Pending Approval',docs:[]}];
+/* ---- requests ---- */
+const OPEN=['Unassigned','Assigned','In Review','Escalated','Referred to Supervisor','Waiting for Customer Response','Response Received','No Response Received'];
+const DECIDE=['In Review','Response Received','No Response Received','Escalated','Referred to Supervisor'];
+const SVC=TYPES.map(t=>t[1]);
+const TABS=['Contact details','Company and license','Ownership','Business roles and activities','Admin user'];
+const TABSF=['Contact details','Company and license','Business roles','Admin user'];
+const est=(at,k)=>at?new Date(at.getTime()+P.done[k]*36e5):null;
+const mk2=(o)=>({...o,svc:tName(o.k),due:o.due||est(o.at,o.k),viewed:new Set(),h:[]});
+const R=[
+ mk2({id:'2026000231',k:'new',rt:'Local Company',n:'Gulf Horizon Trading LLC',sub:H(-30),to:'ahmed',at:H(-29),wf:'In Review',due:H(10),p:{lt:'Commercial License',city:'Dubai',person:'Omar Saeed',roles:['Importer (Commercial)','Freight Forwarder']}}),
+ mk2({id:'2026000228',k:'new',rt:FOREIGN,n:'Northsea Freight BV',sub:H(-27),to:'ahmed',at:H(-26),wf:'Assigned',due:H(-2),p:{country:'Netherlands',person:'Anna de Vries',roles:['Freight Forwarder']}}),
+ mk2({id:'2026000240',k:'renewal',rt:'Local Company',n:'Al Noor Logistics LLC',code:'AE-104233',sub:H(-70),to:'ahmed',at:H(-69),wf:'Response Received',due:H(20),p:{lt:'Commercial License',city:'Sharjah',person:'Hamdan Khalfan',roles:['Freight Forwarder','Shipping Agent']},ren:{no:'1019907',iss:D(-5),from:D(-5),to:D(360),roles:['Freight Forwarder','Shipping Agent','Courier']},
+  addl:[{t:H(-60),by:'Ahmed Al Mansoori',rm:'The renewed license copy is not readable. Please upload a clear copy.',note:'Scan is cut on the right side; the expiry date cannot be read.',docs:['Trade license copy'],resp:{t:H(-8),rm:'Clear copy uploaded.',files:['renewed-license-clear.pdf']}}]}),
+ mk2({id:'2026000236',k:'amendment',rt:'Local Company',n:'Desert Rose Foodstuff Trading LLC',code:'AE-100982',sub:H(-20),to:'ahmed',at:H(-19),wf:'Assigned',due:H(30),p:{lt:'Commercial License',city:'Dubai',person:'Maryam Al Suwaidi',roles:['Importer (Commercial)']},
+  reason:'New license issued after a change of partners.',chg:[['Company and license','License Number','1028834','1093310'],['Company and license','License Valid To',fD(D(335)),fD(D(700))],['Ownership','Ownership Type','Sole Ownership','Partnership'],['Ownership','Partner 2','—','Khalid Rashid Al Falasi (Identity Card 784-1979-5566778-2)']]}),
+ mk2({id:'2026000244',k:'card',rt:'Local Company',n:'Emirates Link Shipping Services LLC',code:'AE-101577',aeo:true,sub:H(-40),to:'ahmed',at:H(-39),wf:'In Review',due:H(4),p:{lt:'Commercial License',city:'Abu Dhabi',person:'Salem Obaid',roles:['Shipping Line Shipping Agent']},
+  card:{name:'Mohammed Irfan Sheikh',it:'Identity Card',no:'784-1988-7654321-0',nat:'Pakistan',des:'Customs Clerk',mob:'+971 55 214 7788',exp:D(540),type:'New card',ct:'Digital and Physical'},chk:{}}),
+ mk2({id:'2026000219',k:'new',rt:'Local Company',n:'Bright Path General Trading LLC',sub:H(-100),to:'ahmed',at:H(-99),wf:'Waiting for Customer Response',due:D(3),p:{lt:'Commercial License',city:'Ajman',person:'Noura Ahmed',roles:['Importer (Commercial)']},addl:[{t:D(-2),by:'Ahmed Al Mansoori',rm:'Please upload the memorandum of association showing both partners.',note:'The trade license shows two partners but the form has one owner.',docs:['Memorandum of association'],resp:null}]}),
+ mk2({id:'2026000239',k:'amendment',rt:'Local Company',n:'Mirdif Textiles LLC',code:'AE-106004',sub:H(-48),to:'sara',at:H(-5),wf:'Referred to Supervisor',due:H(11),p:{lt:'Commercial License',city:'Dubai',person:'Layla Hassan',roles:['Importer (Commercial)']},reason:'Company renamed.',chg:[['Company and license','Company Name','Mirdif Textiles LLC','Mirdif Fashion Trading LLC'],['Business roles and activities','Business Roles','Importer (Commercial)','Importer (Commercial), Exporter (Commercial)']],
+  ref:{t:H(-5),by:'ahmed',rm:'The company is on the hold request list from Finance. Please advise if we can approve the name change before the hold decision.'}}),
+ mk2({id:'2026000226',k:'new',rt:'Local Company',n:'Coastal Cold Chain LLC',sub:H(-55),to:'sara',at:H(-54),wf:'Escalated',due:H(-5),esc:'fatima',p:{lt:'Commercial License',city:'Dubai',person:'Rania Haddad',roles:['Importer (Commercial)']}}),
+ mk2({id:'2026000233',k:'new',rt:FOREIGN,n:'Anatolia Air Cargo A.S.',sub:H(-22),to:'fatima',at:H(-21),wf:'In Review',due:H(14),p:{country:'Turkey',person:'Emre Yilmaz',roles:['Airline']}}),
+ mk2({id:'2026000241',k:'card',rt:'Local Company',n:'Falcon Freight Forwarding LLC',code:'AE-102345',aeo:true,sub:H(-9),to:'fatima',at:H(-8),wf:'Assigned',p:{lt:'Commercial License',city:'Dubai',person:'Ali Hassan',roles:['Freight Forwarder']},card:{name:'Joseph Mathew',it:'Passport',no:'P8812345',nat:'India',des:'Operations Manager',mob:'+971 50 551 2299',exp:D(800),type:'Renewal',ct:'Digital'},chk:{}}),
+ mk2({id:'2026000238',k:'new',rt:'Local Company',n:'Jumeirah Electronics Trading LLC',sub:H(-12),to:'khalid',at:H(-11),wf:'Assigned',due:H(1),p:{lt:'Commercial License',city:'Dubai',person:'Vikram Nair',roles:['Importer (Commercial)']}}),
+ mk2({id:'2026000242',k:'renewal',rt:'Local Company',n:'Sahara Auto Parts Trading LLC',code:'AE-101120',sub:H(-26),to:'omar',at:H(-25),wf:'In Review',due:H(-1),p:{lt:'Commercial License',city:'Sharjah',person:'Tariq Mahmoud',roles:['Importer (Commercial)']},ren:{no:'1012875',iss:D(-3),from:D(-3),to:D(362),roles:['Importer (Commercial)']}}),
+ mk2({id:'2026000243',k:'new',rt:'Local Company',n:'Golden Sands Packaging LLC',sub:H(-80),to:'omar',at:H(-79),wf:'Response Received',due:H(15),p:{lt:'Industrial License',city:'Ras Al Khaimah',person:'Imran Qureshi',roles:['Importer (Industrial)']},addl:[{t:H(-50),by:'Omar Al Dhaheri',rm:'Please upload the industrial license valid from this year.',note:'',docs:['Trade license copy'],resp:{t:H(-6),rm:'Uploaded the new license.',files:['industrial-license-2026.pdf']}}]}),
+ mk2({id:'2026000246',k:'amendment',rt:'Local Company',n:'Emirates Link Shipping Services LLC',code:'AE-101577',aeo:true,sub:H(-10),to:'noura',at:H(-9),wf:'Assigned',p:{lt:'Commercial License',city:'Abu Dhabi',person:'Salem Obaid',roles:['Shipping Line Shipping Agent']},reason:'Office moved.',chg:[['Company and license','Business Address','Office 1203, Business Tower, Abu Dhabi','Office 806, Port Zayed Tower, Abu Dhabi']]}),
+ mk2({id:'2026000247',k:'renewal',rt:'Local Company',n:'Falcon Freight Forwarding LLC',code:'AE-102345',aeo:true,sub:H(-6),to:'',wf:'Unassigned',p:{lt:'Commercial License',city:'Dubai',person:'Ali Hassan',roles:['Freight Forwarder']},ren:{no:'1041766',iss:D(-2),from:D(-2),to:D(363),roles:['Freight Forwarder']}}),
+ mk2({id:'2026000245',k:'new',rt:'Local Company',n:'Zayed Port Supplies LLC',sub:H(-15),to:'',wf:'Unassigned',p:{lt:'Industrial License',city:'Abu Dhabi',person:'Saif Al Mehairi',roles:['Importer (Industrial)']}}),
+ mk2({id:'2026000249',k:'amendment',rt:'Local Company',n:'Hatta Building Materials LLC',code:'AE-103310',sub:H(-3),to:'',wf:'Unassigned',p:{lt:'Commercial License',city:'Dubai',person:'Juma Al Kaabi',roles:['Importer (Commercial)']},reason:'Warehouse moved.',chg:[['Company and license','Business Address','Warehouse 12, Al Quoz 3','Warehouse 4, Dubai Industrial City']]}),
+ mk2({id:'2026000210',k:'new',rt:'Local Company',n:'Al Waha Medical Supplies LLC',sub:D(-9),to:'fatima',at:D(-9),wf:'Approved – Pending Payment',appr:D(-9),payDue:D(6),p:{lt:'Commercial License',city:'Dubai',person:'Dr. Huda Karim',roles:['Importer (Commercial)']}}),
+ mk2({id:'2026000205',k:'new',rt:FOREIGN,n:'Baltic Lines Shipping OU',sub:D(-20),to:'omar',at:D(-20),wf:'Payment Expired',appr:D(-17),payDue:D(-2),p:{country:'Estonia',person:'Marko Tamm',roles:['Shipping Line']}}),
+ mk2({id:'2026000188',k:'new',rt:'Local Company',n:'Blue Dhow Marine Trading LLC',sub:D(-45),to:'noura',at:D(-45),wf:'Payment Expired',appr:D(-40),payDue:D(-25),p:{lt:'Commercial License',city:'Fujairah',person:'Sultan Al Kaabi',roles:['Importer (Commercial)']}})];
+R.forEach(r=>{const h=(t,u,ac,wf,rm='',note='')=>r.h.push({t,u,ac,wf,rm,note});h(r.sub,'Customer','Submitted','Unassigned');
+ if(r.at){const first=r.esc||(r.ref?r.ref.by:r.to);h(r.ref?H(-40):r.at,'System',`Assigned to ${U[first].n}`,'Assigned')}
+ if(['In Review','Referred to Supervisor'].includes(r.wf)||r.addl)h(new Date((r.ref?H(-40):r.at).getTime()+36e5),U[r.ref?r.ref.by:r.to].n,'Opened the request','In Review');
+ if(r.esc)h(H(-6),'System',`Escalated to ${U[r.to].n} (time to complete exceeded; ${U[r.esc].n} had not decided)`,'Escalated');
+ if(r.ref)h(r.ref.t,U[r.ref.by].n,`Referred to ${U[r.to].n}`,'Referred to Supervisor',r.ref.rm);
+ (r.addl||[]).forEach(a=>{h(a.t,a.by,'Returned for additional information','Waiting for Customer Response',a.rm,a.note);if(a.resp)h(a.resp.t,'Customer','Responded: '+a.resp.files.join(', '),'Response Received',a.resp.rm)});
+ if(r.appr)h(r.appr,U[r.to].n,'Approved','Approved – Pending Payment','','All documents checked.');if(r.wf==='Payment Expired')h(r.payDue,'System','Payment period expired','Payment Expired')});
+const rq=id=>R.find(r=>r.id===id);
+const custStatus=r=>({'Waiting for Customer Response':'Additional Information Requested','Response Received':'Response Received (In Progress)','Approved – Pending Payment':'Approved – Pending Payment','Payment Expired':'Payment Expired','Rejected':'Rejected','Completed':'Approved'}[r.wf]||'Submitted (In Progress)');
+const WFC={'Unassigned':'','Assigned':'p-blue','In Review':'p-blue','Escalated':'p-red','Referred to Supervisor':'p-vio','Waiting for Customer Response':'p-amb','Response Received':'p-vio','No Response Received':'p-red','Approved – Pending Payment':'p-blue','Payment Expired':'p-red','Rejected':'p-red','Completed':'p-ok','Active':'p-ok','Suspended':'p-amb','On Hold':'p-red','Cancelled':'','Pending Approval':'p-amb','Approved':'p-ok','Inactive':'','Expired':'p-red'};
+const pill=s=>`<span class="pill ${WFC[s]||''}">${esc(s)}</span>`;
+const openCount=u=>R.filter(r=>r.to===u&&OPEN.includes(r.wf)&&r.wf!=='Waiting for Customer Response').length;
+const queuePos=()=>{const q=R.filter(r=>r.wf==='Unassigned').sort((a,b)=>(b.aeo?1:0)-(a.aeo?1:0)||a.sub-b.sub);const m={};q.forEach((r,i)=>m[r.id]=i+1);return m};
+const nm=r=>`${esc(r.n)}${r.aeo?'<span class="aeo" title="Authorized Economic Operator">AEO</span>':''}`;
+const late=r=>r.due&&OPEN.includes(r.wf)&&r.wf!=='Waiting for Customer Response'&&r.due<now;
+const myTasks=u=>R.filter(r=>r.to===u&&OPEN.includes(r.wf));
+const teamTasks=u=>{const t=teamOf(u);return R.filter(r=>OPEN.includes(r.wf)&&(r.wf==='Unassigned'||t.includes(r.to)))};
+
+/* extra company data for the company profile */
+C.push({code:'AE-104512',n:'Al Fattan General Trading LLC',st:'Active',lt:'Commercial License',lic:lic('1045872'),aeo:[],holds:[]},{code:'AE-099871',n:'Oasis Pearl Trading LLC',st:'Cancelled',reason:'Cancelled at the company request',since:D(-90),lt:'Commercial License',lic:[{no:'1008812',iss:D(-500),from:D(-500),to:D(-135),st:'Active',rq:'',ap:null}],aeo:[],holds:[]});
+const PEOPLE=['Omar Saeed','Maryam Al Suwaidi','Hamdan Khalfan','Ali Hassan','Salem Obaid','Juma Al Kaabi','Layla Hassan','Tariq Mahmoud','Rashed Al Marri','Anna Weber','Hind Al Falasi'];
+const ROLESBY={'AE-104233':['Freight Forwarder','Shipping Agent'],'AE-101577':['Shipping Line Shipping Agent'],'AE-102345':['Freight Forwarder'],'FR-200417':['Airline Agent']};
+C.forEach((c,i)=>{c.p={lt:c.lt,city:['Dubai','Abu Dhabi','Sharjah'][i%3],person:PEOPLE[i%PEOPLE.length],roles:ROLESBY[c.code]||['Importer (Commercial)'],country:'Germany'};c.rt=c.lt===FOREIGN?FOREIGN:'Local Company';c.since=c.since||D(-400+i*13);
+ c.users=[{u:c.n.split(' ')[0].toLowerCase()+'.admin',n:c.p.person,roles:'Company Admin',st:'Active'},{u:'ops.'+c.code.slice(-3),n:PEOPLE[(i+3)%PEOPLE.length],roles:'Operations',st:i%4?'Active':'Inactive'}];
+ c.reps=c.rt===FOREIGN?[]:[{no:`RC-2025-00${400+i*7}`,n:PEOPLE[(i+5)%PEOPLE.length],ct:i%2?'Digital':'Digital and Physical',from:D(-120),to:D(245),st:'Active'}];
+ c.vers=[{v:1,t:c.since,rq:'2025'+String(700+i).padStart(6,'0'),k:'New Registration',secs:'All sections'}];if(c.lic.length>1)c.vers.unshift({v:2,t:D(-29),rq:'2026000102',k:'Renewal',secs:'Company and license'})});
+
+/* ---- sidebar ---- */
+function navItems(){const u=me(),r=role;const it=[];
+ const kids=(base,list)=>TYPES.map(([k,l])=>[`${base}-${k}`,l,list.filter(x=>x.k===k).length]);
+ if(r==='officer'||r==='supervisor'){const m=myTasks(u);it.push(['Work',[['my','My Tasks','inbox',m.length,kids('my',m)]]])}
+ if(r==='supervisor'||r==='manager'){const t=teamTasks(u);(it[0]?it[0][1]:(it.push(['Work',[]]),it[0][1])).push(['team','My Team Tasks','team',t.length,kids('team',t)])}
+ if(can('ext'))it[0][1].push(['payments','Requests Pending Payment','pay',R.filter(x=>['Approved – Pending Payment','Payment Expired'].includes(x.wf)).length]);
+ if(r!=='admin'){const g=[['companies','Search Companies','building']];if(r==='manager')g.push(['holdreq','Hold Requests','pause',HR.filter(h=>h.st==='Pending Approval').length]);it.push(['Clients',g])}
+ if(r==='manager')it.push(['Configuration',[['hierarchy','Workflow Hierarchy','tree']]]);
+ if(r==='admin')it.push(['Configuration',[['countries','Countries','globe'],['lov','Lists of Values','list'],['map','Registration Mappings','link'],['params','Registration Parameters','sliders'],['help','Help Texts','help'],['hierarchy','Workflow Hierarchy','tree'],['catalog','Service Catalog','grid'],['amend','Amendment Rules','edit']]]);
+ return it}
+const firstPage=()=>navItems()[0][1][0][0];
+function side(cur){const R0=ROLES[role];const base=cur.split('-')[0];
+ $('#side').innerHTML=`<div class="logo">Bayan<span>ACI</span><small>Customs back office</small></div>
+<div class="who"><span class="av">${myName().split(' ').map(w=>w[0]).slice(0,2).join('')}</span><div><b>${myName()}</b><small>${R0.t}</small></div></div>
+<nav class="menu" aria-label="Main menu">${navItems().map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,l,icn,n,kids])=>`<a href="#${k}" class="${cur===k?'on':base===k&&kids?'open':''}">${ic(icn)}${l}${n?`<em>${n}</em>`:''}</a>`+(kids&&base===k||kids&&cur===k?`<div class="sub">${kids.map(([kk,ll,nn])=>`<a href="#${kk}" class="${cur===kk?'on':''}">${ll}<em class="${nn?'':'zero'}">${nn}</em></a>`).join('')}</div>`:'')).join('')).join('')}</nav>
+<div class="demo"><label for="roleSel">Prototype: view as</label><select id="roleSel">${Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===role?' selected':''}>${r.t}${r.u?' – '+U[r.u].n:' – '+r.n}</option>`).join('')}</select></div>
+<div class="copy">© 2026 Bayan ACI Platform</div>`;
+ $('#roleSel').onchange=e=>{role=e.target.value;location.hash=firstPage();route()};}
+
+/* ================= TASKS ================= */
+const F={};
+function vSummary(scope){const u=me();const list=scope==='my'?myTasks(u):teamTasks(u);
+ const c=(l,f,cls='')=>`<button class="sc ${cls}" data-a="goList" data-s="${scope}" data-f="${l}"><span>${l}</span><b>${list.filter(f).length}</b></button>`;
+ const cards=scope==='my'?[c('Assigned',r=>['Assigned','In Review'].includes(r.wf)),c('Response Received',r=>['Response Received','No Response Received'].includes(r.wf)),c('Waiting for Customer',r=>r.wf==='Waiting for Customer Response'),...(ROLES[role].u&&U[u].r==='Supervisor'?[c('Referred or Escalated to Me',r=>['Referred to Supervisor','Escalated'].includes(r.wf))]:[]),c('Overdue',late,'bad')]
+  :[c('Unassigned',r=>r.wf==='Unassigned'),c('With Officers',r=>r.to&&U[r.to]?.r==='Officer'),c('Waiting for Customer',r=>r.wf==='Waiting for Customer Response'),c('Overdue',late,'bad')];
+ const per=scope==='team'?teamOf(u).filter(k=>U[k].r==='Officer'||U[k].r==='Supervisor'):[];
+ return head(scope==='my'?'Work':'Team',scope==='my'?'My Tasks':'My Team Tasks',scope==='my'?'Summary of the tasks you own. Choose a request type in the left panel to open its list.':'Summary of your team\'s open tasks and the requests waiting in the queue.')+
+ `<div class="cnt">${cards.join('')}</div>`+
+ tbl(['Request Type','Open','Overdue','Waiting for Customer',''],TYPES.map(([k,l])=>{const x=list.filter(r=>r.k===k);return[`<b style="font-weight:600">${l}</b>`,x.length,`<span style="${x.filter(late).length?'color:var(--red);font-weight:600':''}">${x.filter(late).length}</span>`,x.filter(r=>r.wf==='Waiting for Customer Response').length,`<a class="btn sm" href="#${scope}-${k}">Open list</a>`]}))+
+ (per.length?`<h3 style="font-size:15px;color:var(--blue)">By team member</h3>`+tbl(['Team Member','Role','Open Tasks','Overdue','Available'],per.map(k=>{const x=R.filter(r=>r.to===k&&OPEN.includes(r.wf));return[esc(U[k].n),U[k].r,x.length,x.filter(late).length,U[k].av?'Yes':'<span class="pill p-amb">No</span>']})):'')}
+function vList(scope,k){const u=me();const key=scope+'-'+k;const f=F[key]||(F[key]={});const isMgr=U[u]?.r==='Manager';
+ let rows=(scope==='my'?myTasks(u):teamTasks(u)).filter(r=>r.k===k);
+ if(f.quick)rows=rows.filter(QUICK[f.quick]);if(f.id)rows=rows.filter(r=>r.id.includes(f.id));if(f.co)rows=rows.filter(r=>r.n.toLowerCase().includes(f.co.toLowerCase()));if(f.rt)rows=rows.filter(r=>r.rt===f.rt);if(f.wf)rows=rows.filter(r=>r.wf===f.wf);
+ if(f.sup)rows=rows.filter(r=>r.to===f.sup||U[r.to]?.to===f.sup);if(f.off)rows=rows.filter(r=>r.to===f.off);if(f.fr)rows=rows.filter(r=>r.sub>=pD(f.fr));if(f.tt)rows=rows.filter(r=>r.sub<new Date(pD(f.tt).getTime()+864e5));
+ rows.sort(scope==='my'?(a,b)=>(late(b)?1:0)-(late(a)?1:0)||(a.due||D(99))-(b.due||D(99)):(a,b)=>a.sub-b.sub);
+ const qp=queuePos();const team=teamOf(u);const sups=team.filter(x=>U[x].r==='Supervisor'),offs=team.filter(x=>U[x].r==='Officer'||(!isMgr&&false));
+ const wfs=scope==='my'?OPEN.filter(s=>s!=='Unassigned'):OPEN;
+ const hd=scope==='my'?['Request ID','Company Name','Registration Type','Submitted','Assigned Date','Workflow Status','Estimated Completion']:['Queue','Request ID','Company Name','Submitted','Waiting','Workflow Status','Current Owner','Assigned Date','Estimated Completion',''];
+ const rowsH=rows.map(r=>{const ec=`<span style="${late(r)?'color:var(--red);font-weight:600':''}">${r.wf==='Waiting for Customer Response'?'Paused':fDT(r.due)}${late(r)?' · passed':''}</span>`;
+  return scope==='my'?[`<a href="#req-${r.id}">${r.id}</a>`,nm(r),r.rt,fDT(r.sub),fD(r.at),pill(r.wf),ec]
+  :[qp[r.id]?`<b>${qp[r.id]}</b>`:'',`<a href="#req-${r.id}">${r.id}</a>`,nm(r),fDT(r.sub),r.wf==='Unassigned'?waitT(r.sub):'',pill(r.wf),r.to?esc(U[r.to].n)+(U[r.to].av?'':' <span class="pill p-amb">Not available</span>'):'—',fD(r.at),r.to?ec:'—',r.to&&U[r.to].r==='Officer'?`<button class="btn sm" data-a="transfer" data-id="${r.id}">Transfer</button>`:'']});
+ return head(scope==='my'?'My Tasks':'My Team Tasks',tName(k),scope==='my'?'Tasks you own, overdue first. Open a request to act on it; there are no bulk actions.':'Open tasks of your team and unassigned requests in the queue (oldest first). Only the owner of a task can act on it.')+
+ (f.quick?`<div class="note">${ic('info')}<span>Showing: ${esc(f.quick)}. <button class="link" data-a="clearQuick" data-k="${key}">Show all</button></span></div>`:'')+
+ `<form class="sec" id="fL" data-k="${key}"><div class="g">${fld('Request ID',`<input id="l_id" class="in" inputmode="numeric" maxlength="10" placeholder="Enter request ID" value="${esc(f.id||'')}">`)}${fld('Company Name',`<input id="l_co" class="in" placeholder="Enter company name" value="${esc(f.co||'')}">`)}${fld('Registration Type',sel('l_rt',act('Registration Types'),f.rt))}${fld('Workflow Status',sel('l_wf',wfs,f.wf))}
+ ${scope==='team'&&isMgr?fld('Supervisor',`<select id="l_sup" class="in"><option value="">All</option>${sups.map(s=>`<option value="${s}"${f.sup===s?' selected':''}>${U[s].n}</option>`).join('')}</select>`):''}${scope==='team'?fld('Officer',`<select id="l_off" class="in"><option value="">All</option>${Object.keys(U).filter(x=>U[x].r==='Officer'&&(isMgr||U[x].to===u)).map(s=>`<option value="${s}"${f.off===s?' selected':''}>${U[s].n}</option>`).join('')}</select>`):''}
+ ${fld('Submitted From',`<input id="l_fr" type="date" class="in" value="${f.fr||''}">`)}${fld('Submitted To',`<input id="l_tt" type="date" class="in" value="${f.tt||''}">`)}<div class="row end"><button type="button" class="btn grey" data-a="clearList" data-k="${key}">Clear</button><button class="btn dark">${ic('search','width:16px;height:16px')}Search</button></div></div></form>`+
+ tbl(hd,rowsH,'No tasks match your search.')+`<p class="hint">Estimated Completion = assignment time + the completion time set for ${tName(k)} (${P.done[k]} working hours, CR-19). It is paused while the request waits for the customer.</p>`}
+const QUICK={'Assigned':r=>['Assigned','In Review'].includes(r.wf),'Response Received':r=>['Response Received','No Response Received'].includes(r.wf),'Waiting for Customer':r=>r.wf==='Waiting for Customer Response','Referred or Escalated to Me':r=>['Referred to Supervisor','Escalated'].includes(r.wf),'Overdue':late,'Unassigned':r=>r.wf==='Unassigned','With Officers':r=>r.to&&U[r.to]?.r==='Officer'};
+
+/* ---- payments ---- */
+const FP={};
+function vPayments(){let rows=R.filter(r=>['Approved – Pending Payment','Payment Expired'].includes(r.wf));const f=FP;
+ if(f.q)rows=rows.filter(r=>(r.id+' '+r.n).toLowerCase().includes(f.q.toLowerCase()));if(f.s)rows=rows.filter(r=>r.wf===f.s);if(f.fr)rows=rows.filter(r=>r.payDue>=pD(f.fr));if(f.tt)rows=rows.filter(r=>r.payDue<=pD(f.tt));
+ return head('Work','Requests Pending Payment','Approved requests waiting for payment, and approvals whose payment period has expired (CR-57). Paid requests are not listed.')+
+ `<form class="sec" id="fP"><div class="g">${fld('Request ID / Company Name',`<input id="p_q" class="in" placeholder="Enter request ID or company" value="${esc(f.q||'')}">`)}${fld('Status',sel('p_s',['Approved – Pending Payment','Payment Expired'],f.s))}${fld('Payment Due From',`<input id="p_fr" type="date" class="in" value="${f.fr||''}">`)}${fld('Payment Due To',`<input id="p_tt" type="date" class="in" value="${f.tt||''}">`)}<div class="row end"><button type="button" class="btn grey" data-a="clearP">Clear</button><button class="btn dark">${ic('search','width:16px;height:16px')}Search</button></div></div></form>`+
+ tbl(['Request ID','Company Name','Registration Type','Approved On','Payment Due','Status','Deleted On',''],rows.map(r=>{const del=r.wf==='Payment Expired'?D(Math.round((r.payDue-D(0))/864e5)+P.delExp):null;return[`<a href="#req-${r.id}">${r.id}</a>`,nm(r),r.rt,fD(r.appr),`<span style="${r.payDue<now?'color:var(--red);font-weight:600':''}">${fD(r.payDue)}</span>`,pill(r.wf),del?fD(del):'—',`<button class="btn sm" data-a="extend" data-id="${r.id}">Extend Payment Deadline</button>`]}),'No requests match your search.')+
+ `<p class="hint">Expired unpaid requests are deleted automatically ${P.delExp} days after the payment due date (CR-58), unless the deadline is extended.</p>`}
+
+/* ================= REQUEST DETAILS ================= */
+let tab='',backTo='my';
+const em=(p,n,loc)=>p.person.toLowerCase().replace(/[^a-z ]/g,'').trim().replace(/ +/g,'.')+'@'+n.toLowerCase().split(' ')[0].replace(/[^a-z]/g,'')+(loc?'.ae':'.com');
+function sections(p,n,rt){const loc=rt!==FOREIGN;const e=em(p,n,loc),dom=e.split('@')[1];
+ const s={'Contact details':[['Contact Person Name',p.person],['Contact Person Email',e+' ✓ verified'],['Contact Person Designation','Operations Manager'],['Contact Person Mobile',loc?'+971 50 123 4567':'+31 6 1234 5678'],['Contact Landline Number','—'],['Official Email Address 1','customs@'+dom+' ✓ verified'],['Official Email Address 2','—'],['Official Mobile Number',(loc?'+971 4 555 0101':'+31 20 555 0101')+' ✓ verified']]};
+ if(loc){s['Company and license']=[['Company Name',n],['License Country','United Arab Emirates'],['License Type',p.lt],['License Authority',p.city==='Abu Dhabi'?'Abu Dhabi Department of Economic Development':p.city==='Sharjah'?'Sharjah Economic Development Department':'Dubai Department of Economy and Tourism'],['License Number','10'+String(n.length*7919).slice(0,5)],['License Issue Date',fD(D(-200))],['License Valid From',fD(D(-200))],['License Valid To',fD(D(165))],['Business Address','Office 1203, Business Tower, '+p.city],['City',p.city],['Postal Code','—'],['Website','—'],['Tax Registration Number','100'+String(n.length*12345).padStart(7,'0').slice(0,7)+'00003'],['Tax Registration Date',fD(D(-700))]];
+  s['Ownership']=[['Ownership Type','Sole Ownership'],['Owner',p.person],['Owner Identification','Identity Card 784-1985-1234567-1 · expires '+fD(D(600))],['Owner Phone Number','+971 50 765 4321'],['Owner Email',e]];
+  s['Business roles and activities']=[['Business Roles',p.roles.join(', ')],['Business Activities',(MAPA[p.roles[0]]||[]).join(', ')]]}
+ else{s['Company and license']=[['Company Name',n],['Country',p.country],['License Number','—'],['EU EORI Number',p.country==='Netherlands'?'NL81234567890':'—'],['WCO TIN Number','—'],['D&B DUNS Number','481234567'],['GS1 GLN','—'],['GLEIF LEI','—'],['National Tax Registration ID','—']];s['Business roles']=[['Business Roles',p.roles.join(', ')]]}
+ s['Admin user']=[['Username',n.split(' ')[0].toLowerCase()+'.admin'],['Name',p.person],['Email',e],['Designation','General Manager'],['Identification Type',loc?'Identity Card':'Passport'],['Document Number',loc?'784-1985-1234567-1':'NX1234567'],['Document Expiry Date',fD(D(600))]];
+ return s}
+function atts(r){let a;if(r.k==='new')a=(MAPD[r.rt===FOREIGN?FOREIGN:r.p.lt]||[]).map(([d])=>d);else if(r.k==='renewal')a=['Renewed trade license copy'];else if(r.k==='amendment')a=['Amended trade license copy'];else a=['Representative photo',r.card.it==='Passport'?'Passport copy':'Identity card copy'];
+ const list=a.map(d=>({t:d,f:d.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'')+(d.includes('photo')?'.jpg':'.pdf'),at:r.sub}));
+ (r.addl||[]).forEach(x=>x.resp&&x.resp.files.forEach(f=>list.push({t:'Response document',f,at:x.resp.t})));return list}
+const kvHtml=(list,chg)=>`<div class="kv">${list.map(([a,b])=>{const c=chg&&chg.find(x=>x[1]===a);return c?`<div class="chgd"><span>${a} <em>changed</em></span><b><s>${esc(c[2])}</s> → ${esc(c[3])}</b></div>`:`<div><span>${a}</span><b>${esc(b)}</b></div>`}).join('')}${chg?chg.filter(c=>!list.some(l=>l[0]===c[1])).map(c=>`<div class="chgd"><span>${c[1]} <em>added</em></span><b>${esc(c[3])}</b></div>`).join(''):''}</div>`;
+function vReq(id){const r=rq(id);if(!r)return'<div class="empty">Request not found.</div>';const u=me();
+ const owner=u&&r.to===u;const inTeam=u&&(teamOf(u).includes(r.to)||r.wf==='Unassigned'||r.to===u);const payView=can('ext')&&['Approved – Pending Payment','Payment Expired'].includes(r.wf);
+ if(!owner&&!inTeam&&!payView)return head('Requests','Request '+id,'')+`<div class="note amb">${ic('info')}You are not allowed to view this request.</div>`;
+ if(owner&&r.wf==='Assigned'){r.wf='In Review';r.h.push({t:new Date(),u:U[u].n,ac:'Opened the request',wf:'In Review',rm:'',note:''})}
+ const canDecide=owner&&DECIDE.includes(r.wf);const isSup=U[u]?.r==='Supervisor';
+ const secs=sections(r.p,r.n,r.rt);const tabs=Object.keys(secs);const A2=atts(r);
+ const chgBy=t=>r.chg?r.chg.filter(c=>c[0]===t):[];
+ const allTabs=[...(r.k==='card'?['Card details']:[]),...tabs,'Attachments','Request history',...(r.code?['License history']:[])];
+ if(!allTabs.includes(tab))tab=allTabs[0];
+ const info=[['Request ID',r.id],['Request Type',r.svc],['Request Status',custStatus(r)],['Workflow Status',pill(r.wf)],['Registration Type',r.rt],['Submission Date / Time',fDT(r.sub)],['Current Owner',r.to?U[r.to].n:'— (in queue)'],['Assigned Date',fD(r.at)],[r.wf==='Waiting for Customer Response'?'Customer Response Due':'Estimated Completion',`<span style="${late(r)?'color:var(--red)':''}">${fDT(r.due)}</span>`]];
+ if(r.code)info.push(['Registration Code',r.code+(r.aeo?'<span class="aeo">AEO</span>':'')]);if(r.payDue)info.push(['Payment Due',fD(r.payDue)]);
+ let top='';
+ if(r.ref&&r.wf==='Referred to Supervisor')top+=`<div class="note vio">${ic('refer')}<span><b>Referred by ${esc(U[r.ref.by].n)}</b> on ${fDT(r.ref.t)}: ${esc(r.ref.rm)}</span></div>`;
+ if(r.supRm&&owner)top+=`<div class="note vio">${ic('refer')}<span><b>Assigned to you by ${esc(r.supRm.by)}</b>: ${esc(r.supRm.rm)}</span></div>`;
+ if(r.wf==='Escalated')top+=`<div class="note amb">${ic('info')}<span>Escalated by the system from ${esc(U[r.esc]?.n||'the officer')}: the time to complete (${P.done[r.k]} working hours) was exceeded.</span></div>`;
+ if(!owner&&r.to)top+=`<div class="note">${ic('eye')}<span>View only. ${esc(U[r.to].n)} owns this task; only the owner can act on it.</span></div>`;
+ if(r.k==='renewal'){const c=co(r.code);const cur=c?.lic.find(l=>l.st==='Active');top+=`<section class="sec">${secH('file','Renewal details','The renewed license replaces the active license on approval (CR-24). The registration code does not change.')}${tbl(['','License Number','Issue Date','Valid From','Valid To','Business Roles'],[['Current license',cur?.no||'—',fD(cur?.iss),fD(cur?.from),`<span style="${cur&&cur.to<now?'color:var(--red);font-weight:600':''}">${fD(cur?.to)}</span>`,esc(r.p.roles.join(', '))],['<b>Renewed license</b>',`<b>${r.ren.no}</b>`,`<b>${fD(r.ren.iss)}</b>`,`<b>${fD(r.ren.from)}</b>`,`<b>${fD(r.ren.to)}</b>`,r.ren.roles.join()!==r.p.roles.join()?`<b class="hl">${esc(r.ren.roles.join(', '))}</b>`:esc(r.ren.roles.join(', '))]])}${c?`<p class="hint" style="margin:0">Registration status now: ${pill(c.st)}${c.st==='Suspended'?' – approval sets it back to Active (BR-24-2).':''}</p>`:''}</section>`}
+ if(r.k==='amendment')top+=`<section class="sec">${secH('edit','Requested changes',`${r.chg.length} change${r.chg.length>1?'s':''} in ${[...new Set(r.chg.map(c=>c[0]))].length} tab${[...new Set(r.chg.map(c=>c[0]))].length>1?'s':''}. Reason: ${esc(r.reason||'—')}`)}<div class="tw chg"><table><thead><tr><th>Tab</th><th>Field</th><th>Current Value</th><th>New Value</th></tr></thead><tbody>${r.chg.map(c=>`<tr><td><button class="link" data-a="tab" data-t="${c[0]}">${c[0]}</button></td><td>${c[1]}</td><td>${esc(c[2])}</td><td class="new">${esc(c[3])}</td></tr>`).join('')}</tbody></table></div></section>`;
+ let body='';
+ if(tab==='Card details')body=cardTab(r,canDecide);
+ else if(secs[tab])body=`<section class="sec">${secH('building',tab,r.k==='new'?'As entered by the customer.':'Company profile as registered'+(chgBy(tab).length?'; changed fields are highlighted.':'.'))}${kvHtml(secs[tab],r.k==='amendment'?chgBy(tab):null)}</section>`;
+ else if(tab==='Attachments')body=`<div class="row" style="justify-content:space-between"><span class="hint">${A2.filter(a=>r.viewed.has(a.f)).length} of ${A2.length} viewed. The owner must view every attachment before approving (BR-12-2).</span><button class="btn sm" data-a="dlAll">${ic('down','width:14px;height:14px')}Download All</button></div>`+tbl(['Document Type','File Name','Uploaded','Viewed',''],A2.map(a=>[esc(a.t),esc(a.f),fDT(a.at),r.viewed.has(a.f)?'<span class="pill p-ok">Viewed</span>':'<span class="pill">Not yet</span>',`<div class="row"><button class="btn sm" data-a="viewAtt" data-id="${r.id}" data-f="${esc(a.f)}" data-t="${esc(a.t)}">${ic('eye','width:14px;height:14px')}View</button><button class="btn sm" data-a="dl">${ic('down','width:14px;height:14px')}Download</button></div>`]));
+ else if(tab==='Request history')body=tbl(['Date / Time','User','Action','Workflow Status','Remarks','Internal Notes'],[...r.h].sort((a,b)=>b.t-a.t).map(h=>[fDT(h.t),esc(h.u),esc(h.ac),pill(h.wf),esc(h.rm),h.note?`<span class="int">${esc(h.note)}</span>`:'']))+`<p class="hint">Internal notes are visible to customs users only.</p>`;
+ else if(tab==='License history')body=licHist(co(r.code));
+ let acts='';
+ if(canDecide){acts=`<button class="btn amb" data-a="ret" data-id="${id}">Return for Additional Information</button><button class="btn no" data-a="rej" data-id="${id}">Reject</button>`+(isSup?`<button class="btn" data-a="assign" data-id="${id}">${ic('team','width:16px;height:16px')}Assign to Officer</button>`:`<button class="btn" data-a="refer" data-id="${id}">${ic('refer','width:16px;height:16px')}Refer to Supervisor</button>`)+`<button class="btn ok" data-a="apr" data-id="${id}">${ic('check','width:16px;height:16px')}Approve</button>`}
+ else if(owner&&r.wf==='Waiting for Customer Response')acts=`<span class="hint">Waiting for the customer until ${fDT(r.due)}.</span><button class="btn grey" data-a="simResp" data-id="${id}">Prototype: simulate customer response</button>`;
+ if(!owner&&r.to&&U[r.to]?.r==='Officer'&&OPEN.includes(r.wf)&&(U[u]?.r==='Supervisor'||U[u]?.r==='Manager'))acts+=`<button class="btn" data-a="transfer" data-id="${id}">Transfer</button>`;
+ if(payView)acts+=`<button class="btn dark" data-a="extend" data-id="${id}">Extend Payment Deadline</button>`;
+ const lab=t=>{const n=chgBy(t).length;return t+(t==='Attachments'?` (${A2.filter(a=>r.viewed.has(a.f)).length}/${A2.length})`:'')+(r.k==='amendment'&&n?` <span class="mk">${n}</span>`:'')};
+ return`<div><button class="link" data-a="back">${ic('back','width:16px;height:16px;vertical-align:-3px')} Back</button></div>`+head(r.svc,`Request ${id}`,nm(r))+`<div class="info">${info.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`+top+
+ `<div class="tabs" role="tablist">${allTabs.map(t=>`<button role="tab" class="${tab===t?'on':''}" data-a="tab" data-t="${t}">${lab(t)}</button>`).join('')}</div>${body}${acts?`<div class="actbar">${acts}</div>`:''}`}
+function cardTab(r,can2){const k=r.card;const items=act('Representative Card Verification Checklist');r.chk=r.chk||{};
+ return`<section class="sec">${secH('card','Representative details',k.type)}${kvHtml([['Name',k.name],['Identification Type',k.it],['Document Number',k.no],['Nationality',k.nat],['Designation',k.des],['Mobile',k.mob],['Document Expiry Date',fD(k.exp)],['Card Type',k.ct]])}</section>
+ <section class="sec">${secH('check','Verification checklist','Request each clearance outside the system; tick it with the date received and the evidence (CR-39).')}
+ ${tbl(['Clearance','Received','Date / Time Received','Evidence'],items.map((it,i)=>{const c=r.chk[it]||{};return[esc(it),`<input type="checkbox" id="ck${i}" data-ck="${esc(it)}" ${c.ok?'checked':''} ${can2?'':'disabled'} style="width:18px;height:18px" aria-label="${esc(it)} received">`,`<input type="datetime-local" class="in" id="ckd${i}" data-ckd="${esc(it)}" value="${c.d||''}" ${can2?'':'disabled'} style="height:36px;font-size:13px" aria-label="${esc(it)} date received">`,c.f?`<span class="pill p-ok">${esc(c.f)}</span>`:can2?`<label class="btn sm">Upload<input type="file" hidden data-ckf="${esc(it)}"></label>`:'—']}))}
+ <div class="g2">${fld('Card Valid From',`<input type="date" class="in" id="cvf" value="${r.cvf||iso(new Date())}" ${can2?'':'disabled'}>`,1)}${fld('Card Valid To',`<input type="date" class="in" id="cvt" value="${r.cvt||''}" ${can2?'':'disabled'}>`,1,`Set by the officer; not after the document expiry (${fD(k.exp)}). The card number is generated on approval.`)}</div></section>`}
+function licHist(c){if(!c||!c.lic.length)return'<div class="empty">No license history.</div>';return tbl(['License Number','Issue Date','Valid From','Valid To','License Status','Renewal Request ID / Approved On','Documents'],c.lic.map(l=>[l.no,fD(l.iss),fD(l.from),fD(l.to),pill(l.st==='Active'?'Active':'Inactive').replace('Inactive','Previous'),l.rq?`${l.rq} / ${fD(l.ap)}`:'—',`<button class="btn sm" data-a="dl">${ic('down','width:14px;height:14px')}License</button>`]))}
+
+/* ---- decisions ---- */
+const A={};
+const afterAct=(m)=>{close();toast(m);location.hash=backTo.startsWith('req-')?firstPage():backTo};
+A.viewAtt=el=>{const r=rq(el.dataset.id);r.viewed.add(el.dataset.f);modal(`<div class="row" style="justify-content:space-between"><h3>${esc(el.dataset.t)}</h3><button class="btn grey sm" data-a="close">Close</button></div><div class="preview">${ic('file','width:40px;height:40px')}<b>${esc(el.dataset.f)}</b><span>Prototype: the document opens here for reading.</span></div>`,1);dlg.addEventListener('close',()=>{if(location.hash==='#req-'+r.id)route()},{once:true})};
+A.dlAll=()=>toast('Prototype: all attachments would download as one zip file.');
+A.ret=el=>{const r=rq(el.dataset.id);modal(`<h3>Return for Additional Information</h3><p class="hint" style="font-size:13px">Request ${r.id} · ${esc(r.n)}</p><div class="g2" style="grid-template-columns:minmax(0,1fr)">${fld('Remarks for the customer',`<textarea id="rt_rm" class="in" maxlength="1000" placeholder="Explain what the customer must correct or add"></textarea>`,1)}
+ <div class="f"><span class="lb">Additional Documents Required</span><div class="chk">${act('Document Types').filter(d=>d!=='Other').map(d=>`<label><input type="checkbox" value="${esc(d)}" name="rt_d">${esc(d)}</label>`).join('')}</div><input id="rt_o" class="in" maxlength="100" placeholder="Other document (optional)"></div>
+ ${fld('Internal Notes',`<textarea id="rt_n" class="in" maxlength="1000" placeholder="Why you are asking (customs users only)"></textarea>`,0,'Not shown to the customer; kept with this return in the request history.')}
+ ${fld('Officer Attachments',`<input type="file" id="rt_f" class="in" multiple style="padding-top:8px">`,0,`PDF, JPG, PNG; up to ${P.file} MB per file.`)}${fld('Response Due Date',`<input class="in" readonly value="${fD(D(P.resp))}">`,0,`Today + ${P.resp} days (CR-19).`)}</div>
+ <div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn amb" id="go">Send</button></div>`);
+ $('#go').onclick=()=>{clearErr();if(!v('rt_rm'))return err('rt_rm','Please enter remarks for the customer.');const docs=$$('[name=rt_d]:checked').map(x=>x.value);if(v('rt_o'))docs.push(v('rt_o'));
+  r.addl=r.addl||[];r.addl.push({t:new Date(),by:myName(),rm:v('rt_rm'),note:v('rt_n'),docs,resp:null});r.wf='Waiting for Customer Response';r.due=D(P.resp);r.h.push({t:new Date(),u:myName(),ac:'Returned for additional information'+(docs.length?': '+docs.join(', '):''),wf:r.wf,rm:v('rt_rm'),note:v('rt_n')});afterAct(`Request ${r.id} has been returned to the customer for additional information.`)}};
+A.rej=el=>{const r=rq(el.dataset.id);modal(`<h3>Reject Request</h3><p class="hint" style="font-size:13px">Request ${r.id} · ${esc(r.n)}</p><div class="g2" style="grid-template-columns:minmax(0,1fr)">${fld('Rejection Reason',sel('rj_r',act('Rejection Reasons'),'','Select rejection reason'),1)}${fld('Rejection Remarks',`<textarea id="rj_m" class="in" maxlength="1000" placeholder="Shown to the customer"></textarea>`,1,'The customer sees the reason and these remarks.')}${fld('Internal Notes',`<textarea id="rj_n" class="in" maxlength="1000" placeholder="Customs users only"></textarea>`)}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn no" id="go">Confirm</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;if(!v('rj_r')){err('rj_r','Please select a rejection reason.');bad=1}if(!v('rj_m')){err('rj_m','Please enter rejection remarks.');bad=1}if(bad)return;const rs=v('rj_r'),rm=v('rj_m'),nt=v('rj_n');
+  confirmBox('Reject request','Are you sure you want to reject this request?',()=>{r.wf='Rejected';r.h.push({t:new Date(),u:myName(),ac:'Rejected – '+rs,wf:'Rejected',rm,note:nt});afterAct(r.k==='new'?`Request ${r.id} has been rejected and the customer has been notified.`:`${r.svc} request ${r.id} has been rejected.`)},'no')}};
+A.apr=el=>{const r=rq(el.dataset.id);const A2=atts(r);
+ if(A2.some(a=>!r.viewed.has(a.f))){tab='Attachments';route();return toast('Please view all the attachments before approving.',1)}
+ if(r.k==='card'){const items=act('Representative Card Verification Checklist');if(!items.every(i=>r.chk[i]?.ok&&r.chk[i]?.d&&r.chk[i]?.f)){tab='Card details';route();return toast('Please complete all the verification checklist items before approving.',1)}
+  const f=r.cvf||v('cvf')||iso(new Date()),t=r.cvt||v('cvt');if(!f||!t||pD(f)<today0()||pD(t)<=pD(f)||pD(t)>r.card.exp)return toast('The card validity is not allowed. Please check the dates.',1);r.cvf=f;r.cvt=t}
+ modal(`<h3>Approve</h3><p class="hint" style="font-size:13px">Request ${r.id} · ${esc(r.n)}</p>${r.k==='new'?`<div class="note" style="margin:10px 0">${ic('info')}The customer will be asked to pay by ${fD(D(P.pay))} (Payment Period ${P.pay} days).</div>`:''}${fld('Approval Remarks (internal)',`<textarea id="ap_m" class="in" maxlength="1000" placeholder="Optional; not shown to the customer"></textarea>`)}<div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn ok" id="go">Approve</button></div>`);
+ $('#go').onclick=()=>{const nt=v('ap_m');confirmBox('Approve',`Are you sure you want to approve ${r.svc.toLowerCase()} request ${r.id}?`,()=>{
+  if(r.k==='new'){r.wf='Approved – Pending Payment';r.appr=new Date();r.payDue=D(P.pay)}else r.wf='Completed';
+  if(r.k==='renewal'){const c=co(r.code);if(c){c.lic.forEach(l=>l.st='Previous');c.lic.unshift({no:r.ren.no,iss:r.ren.iss,from:r.ren.from,to:r.ren.to,st:'Active',rq:r.id,ap:new Date()});if(c.st==='Suspended'){c.st='Active';c.reason=''}c.vers.unshift({v:c.vers.length+1,t:new Date(),rq:r.id,k:'Renewal',secs:'Company and license'})}}
+  if(r.k==='amendment'){const c=co(r.code);if(c)c.vers.unshift({v:c.vers.length+1,t:new Date(),rq:r.id,k:'Amendment',secs:[...new Set(r.chg.map(x=>x[0]))].join(', ')})}
+  let no='';if(r.k==='card'){no='RC-2026-'+String(Math.floor(10000+Math.random()*89999));const c=co(r.code);if(c)c.reps.unshift({no,n:r.card.name,ct:r.card.ct,from:pD(r.cvf),to:pD(r.cvt),st:'Active'})}
+  r.h.push({t:new Date(),u:myName(),ac:'Approved'+(no?' – card '+no+' issued':''),wf:r.wf,rm:'',note:nt});
+  afterAct(r.k==='new'?`Request ${r.id} has been approved. The customer has been notified to pay the registration fee.`:r.k==='card'?`Representative card request ${r.id} has been approved. Card ${no} issued.`:`${r.svc} request ${r.id} has been approved.`)},'ok')}};
+A.refer=el=>{const r=rq(el.dataset.id);const sup=U[me()].to;modal(`<h3>Refer to Supervisor</h3><p class="hint" style="font-size:13px">Request ${r.id} · ${esc(r.n)}</p>${fld('Supervisor',`<input class="in" readonly value="${esc(U[sup].n)}">`)}${fld('Remarks',`<textarea id="rf_m" class="in" maxlength="1000" placeholder="What do you need the supervisor to decide?"></textarea>`,1)}<div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Confirm</button></div>`);
+ $('#go').onclick=()=>{clearErr();if(!v('rf_m'))return err('rf_m','Please enter the remarks for your supervisor.');const rm=v('rf_m');confirmBox('Refer to supervisor',`Are you sure you want to refer request ${r.id} to ${U[sup].n}?`,()=>{r.ref={t:new Date(),by:me(),rm};r.to=sup;r.wf='Referred to Supervisor';r.h.push({t:new Date(),u:myName(),ac:`Referred to ${U[sup].n}`,wf:r.wf,rm,note:''});afterAct(`Request ${r.id} has been referred to ${U[sup].n}.`)})}};
+A.assign=el=>{const r=rq(el.dataset.id);const offs=teamOf(me()).filter(k=>U[k].r==='Officer'&&U[k].av);
+ modal(`<h3>Assign to Officer</h3><p class="hint" style="font-size:13px">Request ${r.id} · ${esc(r.n)}</p>${fld('Officer',`<select id="as_o" class="in"><option value="">Select officer</option>${offs.map(k=>`<option value="${k}">${U[k].n} (${openCount(k)} open)</option>`).join('')}</select>`,1)}${fld('Remarks for the officer',`<textarea id="as_m" class="in" maxlength="1000" placeholder="Your guidance; shown to the officer"></textarea>`,1)}<div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Confirm</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;const o=v('as_o');if(!o){err('as_o','Please select an officer.');bad=1}if(!v('as_m')){err('as_m','Please enter remarks for the officer.');bad=1}if(bad)return;const rm=v('as_m');confirmBox('Assign to officer',`Assign request ${r.id} to ${U[o].n}?`,()=>{r.to=o;r.at=new Date();r.wf='Assigned';r.due=est(r.at,r.k);r.supRm={by:myName(),rm};r.ref=null;r.h.push({t:new Date(),u:myName(),ac:`Assigned to ${U[o].n}`,wf:'Assigned',rm,note:''});afterAct(`Request ${r.id} has been assigned to ${U[o].n}.`)})}};
+A.simResp=el=>{const r=rq(el.dataset.id);const a=r.addl[r.addl.length-1];a.resp={t:new Date(),rm:'Requested document uploaded.',files:['customer-response.pdf']};r.wf='Response Received';r.due=est(new Date(),r.k);r.h.push({t:new Date(),u:'Customer',ac:'Responded: customer-response.pdf',wf:r.wf,rm:a.resp.rm,note:''});toast('Customer response received.');route()};
+A.transfer=el=>{const r=rq(el.dataset.id);const u=me();const list=Object.entries(U).filter(([k,x])=>x.r==='Officer'&&k!==r.to&&x.av&&(U[u].r==='Manager'||x.to===u));
+ modal(`<h3>Transfer Request</h3><div class="g2" style="margin-top:12px">${fld('Request ID',`<input class="in" readonly value="${r.id}">`)}${fld('Current Officer',`<input class="in" readonly value="${esc(U[r.to].n)}">`)}${fld('New Officer',`<select id="tr_o" class="in"><option value="">Select new officer</option>${list.map(([k,x])=>`<option value="${k}">${x.n} (${openCount(k)} open)</option>`).join('')}</select>`,1,'',1)}${fld('Remarks',`<textarea id="tr_m" class="in" maxlength="500" placeholder="Optional"></textarea>`,0,'',1)}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Confirm</button></div>`);
+ $('#go').onclick=()=>{clearErr();const o=v('tr_o');if(!o)return err('tr_o','Please select an officer.');const rm=v('tr_m');
+  const doIt=()=>confirmBox('Transfer request',`Are you sure you want to transfer request ${r.id} to ${U[o].n}?`,()=>{const prev=U[r.to].n;r.to=o;r.at=new Date();if(r.wf!=='Waiting for Customer Response'){r.wf='Assigned';r.due=est(r.at,r.k)}r.h.push({t:new Date(),u:myName(),ac:`Transferred from ${prev} to ${U[o].n}`,wf:r.wf,rm,note:''});close();toast(`Request ${r.id} has been transferred to ${U[o].n}.`);route()});
+  if(openCount(o)>=P.max)confirmBox('Officer at the maximum',`${U[o].n} already has the maximum number of open requests. Do you want to continue?`,doIt,'amb');else doIt()}};
+A.extend=el=>{const r=rq(el.dataset.id);modal(`<h3>Extend Payment Deadline</h3><p class="hint" style="font-size:13px">Request ${r.id} · ${esc(r.n)} · current due date ${fD(r.payDue)}</p><div class="g2" style="grid-template-columns:minmax(0,1fr)">${fld('New Payment Due Date',`<input type="date" id="ex_d" class="in" min="${iso(D(1))}">`,1,'A future date after the current due date.')}${fld('Remarks',`<textarea id="ex_m" class="in" maxlength="1000"></textarea>`,1)}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Save</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;const d=v('ex_d');if(!d||pD(d)<=today0()||pD(d)<=r.payDue){err('ex_d','Enter a future date after the current due date.');bad=1}if(!v('ex_m')){err('ex_m','Please enter remarks.');bad=1}if(bad)return;
+  r.payDue=pD(d);r.wf='Approved – Pending Payment';r.h.push({t:new Date(),u:myName(),ac:'Payment deadline extended to '+fD(r.payDue),wf:r.wf,rm:v('ex_m'),note:''});close();toast(`The payment deadline for request ${r.id} has been extended to ${fD(r.payDue)}.`);route()}};
+
+/* ================= COMPANIES ================= */
+const FC={};
+function vCompanies(){let rows=[...C];const f=FC;
+ if(f.code)rows=rows.filter(c=>c.code.toLowerCase().includes(f.code.toLowerCase()));if(f.n)rows=rows.filter(c=>c.n.toLowerCase().includes(f.n.toLowerCase()));if(f.st)rows=rows.filter(c=>c.st===f.st);if(f.rt)rows=rows.filter(c=>c.rt===f.rt);if(f.aeo)rows=rows.filter(c=>c.aeo.some(a=>!a.e||a.e>now));
+ const cnt=s=>C.filter(c=>c.st===s).length;
+ return head('Clients','Search Companies','Find a registered company and open its profile (CR-55). Replaces Clients by Status.')+
+ `<div class="cnt">${['Active','Suspended','On Hold','Cancelled'].map(s=>`<button class="sc" data-a="coQuick" data-s="${s}"><span>${s}</span><b>${cnt(s)}</b></button>`).join('')}</div>
+ <form class="sec" id="fC"><div class="g">${fld('Registration Code',`<input id="c_code" class="in" placeholder="e.g. AE-104233" value="${esc(f.code||'')}">`)}${fld('Company Name',`<input id="c_n" class="in" placeholder="Enter company name" value="${esc(f.n||'')}">`)}${fld('Registration Status',sel('c_st',['Active','Suspended','On Hold','Cancelled'],f.st))}${fld('Registration Type',sel('c_rt',act('Registration Types'),f.rt))}<div class="f"><span class="lb">&nbsp;</span><label class="chk1"><input type="checkbox" id="c_aeo"${f.aeo?' checked':''}> AEO companies only</label></div><div class="row end"><button type="button" class="btn grey" data-a="clearC">Clear</button><button class="btn dark">${ic('search','width:16px;height:16px')}Search</button></div></div></form>`+
+ tbl(['Registration Code','Company Name','Registration Type','Registration Status','Since','License Valid To',''],rows.map(c=>{const l=c.lic.find(x=>x.st==='Active');return[`${c.code}${c.aeo.some(a=>!a.e||a.e>now)?'<span class="aeo">AEO</span>':''}`,esc(c.n),c.rt,pill(c.st)+(c.reason?`<div class="hint">${esc(c.reason)}</div>`:''),fD(c.since),l?`<span style="${l.to<now?'color:var(--red)':''}">${fD(l.to)}</span>`:'—',`<a class="btn sm" href="#co-${c.code}">Open</a>`]}),'No companies match your search.')}
+let ctab='';
+function vCompany(code){const c=co(code);if(!c)return'<div class="empty">Company not found.</div>';const secs=sections(c.p,c.n,c.rt);const l=c.lic.find(x=>x.st==='Active');const aeo=c.aeo.find(a=>!a.e||a.e>now);
+ const tabs=[...Object.keys(secs),'Representatives','Users','License history','Requests','Versions','Hold and AEO history'];if(!tabs.includes(ctab))ctab=tabs[0];
+ const pend=HR.some(h=>h.co===c.code&&h.st==='Pending Approval');
+ const reqs=R.filter(r=>r.code===c.code);
+ let body='';
+ if(secs[ctab])body=`<section class="sec">${secH('building',ctab,'Current version (v'+c.vers[0].v+').')}${kvHtml(secs[ctab])}</section>`;
+ if(ctab==='Representatives')body=tbl(['Card No','Representative','Card Type','Valid From','Valid To','Status'],c.reps.map(x=>[x.no,esc(x.n),x.ct,fD(x.from),fD(x.to),pill(x.to<now?'Expired':x.st)]),'No representative cards.');
+ if(ctab==='Users')body=tbl(['Username','Name','Roles','Status'],c.users.map(x=>[x.u,esc(x.n),x.roles,pill(x.st)]));
+ if(ctab==='License history')body=licHist(c);
+ if(ctab==='Requests')body=tbl(['Request ID','Request Type','Submitted','Workflow Status',''],[...reqs.map(r=>[`<a href="#req-${r.id}">${r.id}</a>`,r.svc,fDT(r.sub),pill(r.wf),'']),...c.vers.map(x=>[x.rq,x.k,fD(x.t),pill('Completed'),`<button class="btn sm" data-a="dl">${ic('down','width:14px;height:14px')}Attachments</button>`])]);
+ if(ctab==='Versions')body=tbl(['Version','Created On','Request ID','Request Type','Changed Sections',''],c.vers.map(x=>[`v${x.v}`,fD(x.t),x.rq,x.k,x.secs,`<button class="btn sm" data-a="verView" data-c="${c.code}" data-v="${x.v}">View</button>`]))+`<p class="hint">A new version is created each time a registration, amendment or renewal is approved (CR-59).</p>`;
+ if(ctab==='Hold and AEO history')body=`<h3 style="font-size:15px;color:var(--blue)">Hold history</h3>`+tbl(['Put on Hold','Reason','By','Remarks','Released'],c.holds.map(h=>[fD(h.on),esc(h.reason),esc(h.by),esc(h.rm),h.rel?fD(h.rel.t)+' – '+esc(h.rel.j):'—']),'No holds.')+`<h3 style="font-size:15px;color:var(--blue)">AEO history</h3>`+tbl(['Start Date','End Date','By','Remarks / Reason'],c.aeo.map(a=>[fD(a.s),a.e?fD(a.e):'—',esc(a.by),esc(a.rem||a.why||'')]),'No AEO history.');
+ let acts='';
+ if(can('hold')&&['Active','Suspended'].includes(c.st))acts+=pend?`<span class="pill p-amb">Hold request waiting for approval</span>`:`<button class="btn no" data-a="holdNew" data-c="${c.code}">${ic('pause','width:16px;height:16px')}Put on Hold</button>`;
+ if(can('rel')&&c.st==='On Hold')acts+=`<button class="btn dark" data-a="release" data-c="${c.code}">Release Hold</button>`;
+ if(can('aeo')&&c.st!=='Cancelled')acts+=`<button class="btn" data-a="aeoEdit" data-c="${c.code}">${ic('award','width:16px;height:16px')}AEO Status</button>`;
+ return`<div><a class="link" href="#companies">${ic('back','width:16px;height:16px;vertical-align:-3px')} Back to Search Companies</a></div>`+head('Company profile',esc(c.n),c.code+' · '+c.rt,acts)+
+ `<div class="info">${[['Registration Code',c.code+(aeo?'<span class="aeo">AEO</span>':'')],['Registration Status',pill(c.st)],['Reason',esc(c.reason||'—')],['Since',fD(c.since)],['License Valid To',l?fD(l.to):'—'],['AEO Status',aeo?'Active since '+fD(aeo.s):'No'],['Current Version','v'+c.vers[0].v]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+ <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" class="${ctab===t?'on':''}" data-a="ctab" data-t="${t}">${t}</button>`).join('')}</div>${body}`}
+A.ctab=el=>{ctab=el.dataset.t;route()};
+A.verView=el=>{const c=co(el.dataset.c),x=c.vers.find(y=>y.v==el.dataset.v);modal(`<div class="row" style="justify-content:space-between"><h3>${esc(c.n)} – version v${x.v}</h3><button class="btn grey sm" data-a="close">Close</button></div><div class="info" style="margin:12px 0">${[['Created On',fD(x.t)],['Request',x.rq+' · '+x.k],['Changed Sections',x.secs]].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div><p class="hint">Prototype: the version opens read-only with the same tabs and the attachments of request ${x.rq}.</p>`,1)};
+A.holdNew=el=>{const c=co(el.dataset.c);modal(`<h3>Put on Hold</h3><p class="hint" style="font-size:13px">${esc(c.n)} · ${c.code} · ${c.st}</p><div class="g2" style="grid-template-columns:minmax(0,1fr)">${fld('Hold Reason',sel('h_r',act('Hold Reasons'),'','Select hold reason'),1)}${fld('Remarks',`<textarea id="h_m" class="in" maxlength="1000"></textarea>`,1)}${fld('Supporting Documents',`<input type="file" id="h_f" class="in" multiple style="padding-top:8px">`)}</div><div class="note" style="margin-top:10px">${ic('info')}${P.holdAppr?'The hold takes effect after the registration manager approves it (CR-31).':'Hold approval is off: the hold takes effect immediately.'}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn no" id="go">Submit</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;if(!v('h_r')){err('h_r','Please select a hold reason.');bad=1}if(!v('h_m')){err('h_m','Please enter the hold remarks.');bad=1}if(bad)return;const reason=v('h_r'),rm=v('h_m'),docs=files('h_f');
+  confirmBox('Put on hold',`Are you sure you want to put ${esc(c.n)} on hold?`,()=>{close();if(P.holdAppr){const id='H2026'+String(32+HR.length).padStart(6,'0');HR.unshift({id,co:c.code,reason,rem:rm,by:myName()+' ('+ROLES[role].t+')',on:new Date(),st:'Pending Approval',docs});toast(`Hold request ${id} has been sent for approval.`)}else{c.prev=c.st;c.st='On Hold';c.reason=reason;c.since=new Date();c.holds.push({on:new Date(),reason,by:myName(),rm,rel:null});toast(`${c.n} has been put on hold.`)}route()},'no')}};
+A.release=el=>{const c=co(el.dataset.c);modal(`<h3>Release Hold</h3><p class="hint" style="font-size:13px">${esc(c.n)} · ${c.code} · ${esc(c.reason)}</p><div class="g2" style="grid-template-columns:minmax(0,1fr)">${fld('Release Justification',`<textarea id="rl_j" class="in" maxlength="1000"></textarea>`,1)}${fld('Supporting Documents',`<input type="file" id="rl_f" class="in" multiple style="padding-top:8px">`,0,'For example the finance confirmation.')}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Release Hold</button></div>`);
+ $('#go').onclick=()=>{clearErr();if(!v('rl_j'))return err('rl_j','Please enter the release justification.');const j=v('rl_j');confirmBox('Release hold',`Are you sure you want to release ${esc(c.n)} from hold?`,()=>{const h=c.holds.find(x=>!x.rel);if(h)h.rel={t:new Date(),j};c.st=c.prev||'Active';c.reason=c.st==='Suspended'?'License not renewed':'';close();toast(`${c.n} has been released from hold.`);route()})}};
+A.aeoEdit=el=>{const c=co(el.dataset.c);const cur=c.aeo.find(a=>!a.e||a.e>now);
+ modal(cur?`<h3>Deactivate AEO status</h3><p class="hint" style="font-size:13px">${esc(c.n)} · AEO since ${fD(cur.s)}</p><div class="g2" style="grid-template-columns:minmax(0,1fr)">${fld('AEO End Date',`<input type="date" id="a_e" class="in" min="${iso(cur.s)}">`,1,'Not before the AEO start date.')}${fld('Reason',`<textarea id="a_r" class="in" maxlength="500"></textarea>`,1)}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn no" id="go">Deactivate</button></div>`
+ :`<h3>Activate AEO status</h3><p class="hint" style="font-size:13px">${esc(c.n)} · ${c.code}</p><div class="g2" style="grid-template-columns:minmax(0,1fr)">${fld('AEO Start Date',`<input type="date" id="a_s" class="in" max="${iso(new Date())}">`,1,'Today or a past date.')}${fld('AEO Certificate',`<input type="file" id="a_f" class="in" style="padding-top:8px" accept=".pdf,.jpg,.jpeg,.png">`,1,`PDF, JPG, PNG; up to ${P.file} MB.`)}${fld('Remarks',`<textarea id="a_m" class="in" maxlength="500"></textarea>`)}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn ok" id="go">Activate</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;
+  if(cur){const e=v('a_e');if(!e||pD(e)<cur.s){err('a_e','Not before the AEO start date.');bad=1}if(!v('a_r')){err('a_r','Please enter the reason.');bad=1}if(bad)return;const why=v('a_r');confirmBox('Deactivate AEO',`Deactivate AEO status for ${esc(c.n)} from ${fD(pD(e))}?`,()=>{cur.e=pD(e);cur.why=why;if(pD(e)<=now)R.filter(r=>r.code===c.code).forEach(r=>r.aeo=false);close();toast(`AEO status has been deactivated for ${c.n}.`);route()},'no')}
+  else{const s=v('a_s');if(!s||pD(s)>today0()){err('a_s','Enter today or a past date.');bad=1}if(!files('a_f').length){err('a_f','Please attach the AEO certificate.');bad=1}if(bad)return;const rm=v('a_m');confirmBox('Activate AEO',`Activate AEO status for ${esc(c.n)} from ${fD(pD(s))}?`,()=>{c.aeo.unshift({s:pD(s),e:null,by:myName(),rem:rm});R.filter(r=>r.code===c.code).forEach(r=>r.aeo=true);close();toast(`AEO status has been activated for ${c.n}.`);route()},'ok')}}};
+function vHoldReq(){const pend=HR.filter(h=>h.st==='Pending Approval'),done=HR.filter(h=>h.st!=='Pending Approval');
+ return head('Clients','Hold Requests','Hold requests waiting for your approval (CR-31).')+tbl(['Request ID','Company','Hold Reason','Requested By','Requested On',''],pend.map(h=>[h.id,`<a href="#co-${h.co}">${esc(co(h.co).n)}</a> · ${h.co}`,esc(h.reason),esc(h.by),fDT(h.on),`<button class="btn sm dark" data-a="holdReview" data-h="${h.id}">Review</button>`]),'No hold requests are waiting.')+
+ (done.length?`<h3 style="font-size:15px;color:var(--blue)">Decided</h3>`+tbl(['Request ID','Company','Hold Reason','Decision','Decided On','Remarks'],done.map(h=>[h.id,esc(co(h.co).n),esc(h.reason),pill(h.st),fDT(h.dt),esc(h.drm||'')])):'')}
+A.holdReview=el=>{const h=HR.find(x=>x.id===el.dataset.h);const c=co(h.co);
+ modal(`<h3>Hold request ${h.id}</h3><div class="info" style="margin:12px 0">${[['Company',esc(c.n)],['Registration Code',c.code],['Current Status',pill(c.st)],['Hold Reason',esc(h.reason)],['Requested By',esc(h.by)],['Requested On',fDT(h.on)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><div class="kv" style="margin-bottom:12px"><div><span>Remarks</span><b>${esc(h.rem)}</b></div><div><span>Supporting documents</span><b>${esc(h.docs.join(', ')||'—')}</b></div></div>${fld('Decision Remarks',`<textarea id="hd_m" class="in" maxlength="1000" placeholder="Mandatory for Reject"></textarea>`)}<div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn no" id="no">Reject</button><button class="btn ok" id="go">Approve</button></div>`,1);
+ const dec=ok=>{const rm=v('hd_m');if(!ok&&!rm){clearErr();return err('hd_m','Please enter the rejection remarks.')}confirmBox(ok?'Approve hold':'Reject hold',`Are you sure you want to ${ok?'approve':'reject'} hold request ${h.id}?`,()=>{h.st=ok?'Approved':'Rejected';h.dt=new Date();h.drm=rm;if(ok){c.prev=c.st;c.st='On Hold';c.reason=h.reason;c.since=new Date();c.holds.push({on:new Date(),reason:h.reason,by:h.by,rm:h.rem,rel:null})}close();toast(`Hold request ${h.id} has been ${ok?'approved':'rejected'}.`);route()},ok?'ok':'no')};
+ $('#go').onclick=()=>dec(true);$('#no').onclick=()=>dec(false)};
+
+/* ---- ui helpers ---- */
+const toast=(m,bad)=>{const t=$('#toast');t.textContent=m;t.className=bad?'on bad':'on';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',3600)};
+const dlg=$('#dlg');
+function modal(html,wide){$('#dlgB').innerHTML=html;dlg.className=wide?'wide':'';if(!dlg.open)dlg.showModal();const i=dlg.querySelector('.in:not([readonly]):not([disabled])');if(i)i.focus()}
+const close=()=>dlg.close();
+function confirmBox(title,text,yes,cls='dark'){modal(`<h3>${title}</h3><p style="font-size:14px">${text}</p><div class="row end"><button class="btn grey" data-a="close">No</button><button class="btn ${cls}" id="yes">Yes</button></div>`);$('#yes').onclick=yes}
+const tbl=(hd,rows,empty='No records found.')=>`<div class="tw"><table><thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${hd.length}" class="empty">${empty}</td></tr>`}</tbody></table></div>`;
+const sel=(id,list,v,ph='All',extra='')=>`<select id="${id}" class="in"${extra}>${ph!==null?`<option value="">${ph}</option>`:''}${list.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const fld=(label,ctl,req,hint,full)=>`<div class="f${full?' full':''}"><label>${label}${req?'<span class="req">*</span>':''}</label>${ctl}${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+const head=(kick,title,sub,right='')=>`<div class="ph"><div><small>${kick}</small><h2>${title}</h2><p>${sub}</p></div><div class="row">${right}</div></div>`;
+const secH=(icn,t,s)=>`<div class="sh"><span class="ic">${ic(icn)}</span><div><h3>${t}</h3>${s?`<p>${s}</p>`:''}</div></div>`;
+const v=id=>($('#'+id)?.value??'').trim();
+function err(id,m){const e=$('#'+id);if(!e)return;const f=e.closest('.f');f.classList.add('err');let s=f.querySelector('.msg');if(!s){s=document.createElement('span');s.className='msg';f.appendChild(s)}s.textContent=m}
+const clearErr=()=>$$('.f.err').forEach(f=>{f.classList.remove('err');f.querySelector('.msg')?.remove()});
+const files=id=>[...($('#'+id)?.files||[])].map(f=>f.name);
+
+/* ================= CONFIGURATION ================= */
+let lovName='Business Roles';
+function vLov(){const L=LOV[lovName];
+ return head('Configuration','Lists of Values','Every dropdown used in client registration, in English and Arabic (CR-17). Sample values.',`<button class="btn dark" data-a="lovAdd">${ic('plus','width:16px;height:16px')}Add Value</button>`)+
+ `<section class="sec"><div class="g">${fld('List',`<select id="lovSel" class="in">${Object.keys(LOV).map(k=>`<option${k===lovName?' selected':''}>${k}</option>`).join('')}</select>`)}</div></section>`+
+ tbl(['Code','Value (English)','Value (Arabic)','Status',''],L.map((x,i)=>[x.c,esc(x.en),`<span dir="rtl">${esc(x.ar)}</span>`,pill(x.a?'Active':'Inactive'),`<div class="row"><button class="btn sm" data-a="lovEdit" data-i="${i}">Edit</button>${x.a?`<button class="btn sm no" data-a="lovTog" data-i="${i}">Deactivate</button>`:`<button class="btn sm ok" data-a="lovTog" data-i="${i}">Activate</button>`}</div>`]))+
+ `<p class="hint">Deactivated values are no longer offered in new requests; requests and companies that already use them keep them (CR-17A).</p>`}
+function lovForm(i){const L=LOV[lovName];const x=i==null?{c:'',en:'',ar:''}:L[i];
+ modal(`<h3>${i==null?'Add value':'Edit value'} – ${lovName}</h3><div class="g2" style="grid-template-columns:minmax(0,1fr);margin-top:12px">${fld('Code',`<input id="lv_c" class="in" maxlength="10" value="${esc(x.c)}"${i==null?'':' readonly'}>`,1)}${fld('Value (English)',`<input id="lv_e" class="in" maxlength="150" value="${esc(x.en)}">`,1)}${fld('Value (Arabic)',`<input id="lv_a" class="in" dir="rtl" maxlength="150" value="${esc(x.ar)}">`,1)}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Save</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;['lv_c','lv_e','lv_a'].forEach(k=>{if(!v(k)){err(k,'This field is mandatory.');bad=1}});if(bad)return;
+  if(L.some((y,j)=>j!==i&&(y.c.toLowerCase()===v('lv_c').toLowerCase()||y.en.toLowerCase()===v('lv_e').toLowerCase())))return err('lv_e','This value already exists in the list.');
+  if(i==null)L.push({c:v('lv_c'),en:v('lv_e'),ar:v('lv_a'),a:true});else Object.assign(L[i],{en:v('lv_e'),ar:v('lv_a')});close();toast('The value has been saved.');route()}}
+A.lovAdd=()=>lovForm(null);A.lovEdit=el=>lovForm(+el.dataset.i);
+A.lovTog=el=>{const x=LOV[lovName][+el.dataset.i];confirmBox(x.a?'Deactivate value':'Activate value',`Are you sure you want to ${x.a?'deactivate':'activate'} “${esc(x.en)}”?`,()=>{x.a=!x.a;close();toast(`“${x.en}” has been ${x.a?'activated':'deactivated'}.`);route()},x.a?'no':'ok')};
+/* mappings */
+let mapTab='roles',mRT='Local Company',mLT='Commercial License',mRole='Freight Forwarder',mDocLT='Commercial License',docRows=null;
+function vMap(){let body='';
+ if(mapTab==='roles'){const key=mRT===FOREIGN?FOREIGN:mLT;const roles=mRT===FOREIGN?MAPR[FOREIGN].concat([]):act('Business Roles');const opts=mRT===FOREIGN?['Airline','Airline Agent','Shipping Line','Shipping Line Shipping Agent','Shipping Agent','Freight Forwarder']:roles;
+  body=`<section class="sec">${secH('link','License Type → Business Roles','Roles offered on the registration form for each license type. Values from Mahmoud’s reference sheet.')}<div class="g2">${fld('Registration Type',`<div class="chk">${act('Registration Types').map(t=>`<label><input type="radio" name="mrt" value="${esc(t)}"${t===mRT?' checked':''}>${esc(t)}</label>`).join('')}</div>`,1)}${mRT===FOREIGN?'':fld('License Type',sel('mLT',act('License Types'),mLT,null),1)}</div>
+  <div class="f"><span class="lb">Allowed Business Roles<span class="req">*</span></span><div class="chk">${opts.map(o=>`<label><input type="checkbox" name="mro" value="${esc(o)}"${(MAPR[key]||[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>${key==='SMEs'?'<span class="hint">SMEs: not defined yet in the reference sheet.</span>':''}</div><div class="row end"><button class="btn dark" data-a="saveRoles">Save</button></div></section>`}
+ if(mapTab==='acts')body=`<section class="sec">${secH('link','Business Role → Business Activities','A role can have many activities.')}${fld('Business Role',sel('mRole',act('Business Roles'),mRole,null),1)}<div class="f"><span class="lb">Allowed Business Activities<span class="req">*</span></span><div class="chk">${act('Business Activities').map(o=>`<label><input type="checkbox" name="mac" value="${esc(o)}"${(MAPA[mRole]||[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div></div><div class="row end"><button class="btn dark" data-a="saveActs">Save</button></div></section>`;
+ if(mapTab==='docs'){docRows=docRows||(MAPD[mDocLT]||[]).map(x=>[...x]);
+  body=`<section class="sec">${secH('file','Required Documents','Ticked documents block Submit Registration if missing.')}${fld('License Type (or Foreign Company (ACI))',sel('mDocLT',[...act('License Types'),FOREIGN],mDocLT,null),1,'Foreign companies have no license type; set their documents under Foreign Company (ACI).')}
+  ${tbl(['Document Type','Mandatory',''],docRows.map(([d,m],i)=>[`<select class="in" data-dr="${i}" aria-label="Document type">${act('Document Types').map(o=>`<option${o===d?' selected':''}>${esc(o)}</option>`).join('')}</select>`,`<input type="checkbox" data-dm="${i}" ${m?'checked':''} style="width:18px;height:18px" aria-label="Mandatory">`,`<button class="btn sm no" data-a="docDel" data-i="${i}">Remove</button>`]))}
+  <div class="row sp"><button class="btn" data-a="docAdd">${ic('plus','width:16px;height:16px')}Add Row</button><button class="btn dark" data-a="saveDocs">Save</button></div></section>`}
+ return head('Configuration','Registration Mappings','Which roles each license type allows, which activities each role allows, and which documents each license type needs (CR-18).')+`<div class="tabs">${[['roles','License Type → Business Roles'],['acts','Business Role → Activities'],['docs','Required Documents']].map(([k,l])=>`<button class="${mapTab===k?'on':''}" data-a="mapTab" data-t="${k}">${l}</button>`).join('')}</div>`+body}
+A.mapTab=el=>{mapTab=el.dataset.t;docRows=null;route()};
+A.saveRoles=()=>{const key=mRT===FOREIGN?FOREIGN:mLT;const s=$$('[name=mro]:checked').map(x=>x.value);if(!s.length)return toast('Select at least one business role.',1);MAPR[key]=s;toast('The settings have been saved successfully.')};
+A.saveActs=()=>{const s=$$('[name=mac]:checked').map(x=>x.value);if(!s.length)return toast('Select at least one business activity.',1);MAPA[mRole]=s;toast('The settings have been saved successfully.')};
+const syncDocs=()=>{$$('[data-dr]').forEach(e=>docRows[+e.dataset.dr][0]=e.value);$$('[data-dm]').forEach(e=>docRows[+e.dataset.dm][1]=e.checked?1:0)};
+A.docAdd=()=>{syncDocs();docRows.push([act('Document Types')[0],0]);route()};A.docDel=el=>{syncDocs();docRows.splice(+el.dataset.i,1);route()};
+A.saveDocs=()=>{syncDocs();const n=docRows.map(r=>r[0]);if(new Set(n).size!==n.length)return toast('This document is already in the list.',1);MAPD[mDocLT]=docRows.map(r=>[...r]);toast('The settings have been saved successfully.')};
+/* parameters (CR-19) */
+const PF=[['draft','Draft Expiry (days)',1,365],['resp','Additional Information Response Period (days)',1,90],['remind','Reminder Before Response Expiry (day)',1,89],['pay','Payment Period (days)',1,365],['delExp','Delete Expired Unpaid Requests After (days)',1,365],['fee','Registration Fee (AED)',0.01,1e7],['max','Maximum Open Requests per Officer',1,999],['topen','Time to Open a Request (hours)',1,999],['codeLen','Registration Code Running Number Length',4,10],['otp','OTP Validity (minutes)',1,60],['file','Maximum File Size (MB)',1,50]];
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+let holRows=null;
+function vParams(){holRows=holRows||P.hol.map(x=>[...x]);
+ return head('Configuration','Registration Parameters','Fees, time limits and the working calendar (CR-19). New values apply to events from the time of saving.')+
+ `<section class="sec">${secH('clock','Time limits and fees','')}<div class="g">${PF.map(([k,l])=>fld(l,`<input id="p_${k}" class="in" inputmode="decimal" value="${P[k]}">`,1)).join('')}</div>
+ <div class="row"><label class="sw"><input type="checkbox" id="p_hold" ${P.holdAppr?'checked':''}><i></i>Hold requests need the registration manager's approval (BR-30-1)</label></div></section>
+ <section class="sec">${secH('clock','Time to complete per request type','Working hours from assignment. Gives each task its Estimated Completion and feeds KPI monitoring and the service dashboard.')}<div class="g">${TYPES.map(([k,l])=>fld(l+' (hours)',`<input id="pd_${k}" class="in" inputmode="numeric" value="${P.done[k]}">`,1)).join('')}</div></section>
+ <section class="sec">${secH('clock','Working calendar','Central calendar shared by all workflows: no requests are assigned and time limits do not count outside working time or on public holidays.')}
+ <div class="f"><span class="lb">Working Days<span class="req">*</span></span><div class="chk">${DAYS.map((d,i)=>`<label><input type="checkbox" name="wd" value="${i}"${P.days.includes(i)?' checked':''}>${d}</label>`).join('')}</div></div>
+ <div class="g">${fld('Working Hours From',`<input type="time" id="p_from" class="in" value="${P.from}">`,1)}${fld('Working Hours To',`<input type="time" id="p_to" class="in" value="${P.to}">`,1)}</div>
+ <span class="lb">Public Holidays</span>${tbl(['Date','Holiday Name',''],holRows.map((h,i)=>[`<input type="date" class="in" data-hd="${i}" value="${h[0]}" aria-label="Holiday date">`,`<input class="in" data-hn="${i}" value="${esc(h[1])}" aria-label="Holiday name">`,`<button class="btn sm no" data-a="holDel" data-i="${i}">Remove</button>`]),'No public holidays.')}<div><button class="btn" data-a="holAdd">${ic('plus','width:16px;height:16px')}Add Holiday</button></div></section>
+ <div class="row end"><button class="btn grey" data-a="paramCancel">Cancel</button><button class="btn dark" data-a="paramSave">Save</button></div>`}
+const syncHol=()=>{$$('[data-hd]').forEach(e=>holRows[+e.dataset.hd][0]=e.value);$$('[data-hn]').forEach(e=>holRows[+e.dataset.hn][1]=e.value)};
+A.holAdd=()=>{syncHol();holRows.push(['','']);route()};A.holDel=el=>{syncHol();holRows.splice(+el.dataset.i,1);route()};
+A.paramCancel=()=>{holRows=null;route();toast('Saved values reloaded.')};
+A.paramSave=()=>{clearErr();syncHol();let bad=0;const val={},done={};
+ PF.forEach(([k,l,mn,mx])=>{const s=v('p_'+k);const n=Number(s);const dec=k==='fee';if(s===''||isNaN(n)||n<mn||n>mx||(!dec&&!Number.isInteger(n))||(dec&&!/^\d+(\.\d{1,2})?$/.test(s))){err('p_'+k,dec?'Greater than 0, up to 2 decimals.':`Whole number ${mn}–${mx}.`);bad=1}val[k]=dec?n.toFixed(2):n});
+ TYPES.forEach(([k])=>{const n=Number(v('pd_'+k));if(!Number.isInteger(n)||n<1||n>999){err('pd_'+k,'Whole number 1–999.');bad=1}else if(n<=val.topen){err('pd_'+k,'Must be greater than Time to Open.');bad=1}done[k]=n});
+ if(!bad&&val.remind>=val.resp){err('p_remind','Must be less than the response period.');bad=1}
+ const days=$$('[name=wd]:checked').map(x=>+x.value);if(!days.length){toast('Select at least one working day.',1);bad=1}
+ if(v('p_to')<=v('p_from')){err('p_to','To must be after From.');bad=1}
+ if(holRows.some(h=>!h[0]||!h[1].trim())){toast('Enter the date and name of every holiday.',1);bad=1}
+ if(bad)return;Object.assign(P,val,{done,days,from:v('p_from'),to:v('p_to'),hol:holRows.map(x=>[...x]),holdAppr:$('#p_hold').checked});toast('The settings have been saved successfully.')};
+
+
+/* hierarchy */
+function vHier(){const ent=Object.entries(U);const isAdmin=role==='admin';
+ return head('Configuration','Workflow Hierarchy','Customs users in the registration workflow, who they report to, and whether they are available for assignment (CR-19).',isAdmin?`<button class="btn dark" data-a="hierAdd">${ic('plus','width:16px;height:16px')}Add User</button>`:'')+
+ (isAdmin?'':`<div class="note">${ic('info')}As registration manager you can change officers' availability (for example during leave). Roles and reporting lines are maintained by the system administrator.</div>`)+
+ tbl(['Customs User','Workflow Role','Reports To','Open Requests','Available for Assignment'],ent.map(([k,u])=>[esc(u.n),u.r,u.to?U[u.to].n:'—',u.r==='Officer'?openCount(k)+' / '+P.max:'—',`<label class="sw"><input type="checkbox" data-av="${k}" ${u.av?'checked':''}><i></i>${u.av?'Yes':'No'}</label>`]))+
+ `<p class="hint">Unavailable officers are skipped in assignment, and their returned requests are reassigned when the customer responds.</p>`}
+A.hierAdd=()=>{const free=Object.entries(OTHERS).filter(([k])=>!U[k]);
+ modal(`<h3>Add user to the hierarchy</h3><div class="g2" style="grid-template-columns:minmax(0,1fr);margin-top:12px">${fld('Customs User',`<select id="hu_u" class="in"><option value="">Select customs user</option>${free.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select>`,1)}${fld('Workflow Role',sel('hu_r',['Officer','Supervisor','Manager'],'','Select role'),1)}${fld('Reports To',`<select id="hu_t" class="in"><option value="">Select</option>${Object.entries(U).filter(([,u])=>u.r!=='Officer').map(([k,u])=>`<option value="${k}">${u.n} (${u.r})</option>`).join('')}</select>`,0,'Mandatory for officers (a supervisor) and supervisors (a manager).')}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Save</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;if(!v('hu_u')){err('hu_u','Please select a user.');bad=1}if(!v('hu_r')){err('hu_r','Please select a role.');bad=1}if(v('hu_r')&&v('hu_r')!=='Manager'){const t=U[v('hu_t')];if(!t||(v('hu_r')==='Officer'&&t.r!=='Supervisor')||(v('hu_r')==='Supervisor'&&t.r!=='Manager')){err('hu_t',v('hu_r')==='Officer'?'Select a supervisor.':'Select a manager.');bad=1}}if(bad)return;
+  U[v('hu_u')]={n:OTHERS[v('hu_u')],r:v('hu_r'),to:v('hu_r')==='Manager'?'':v('hu_t'),av:true};close();toast('The settings have been saved successfully.');route()}};
+/* service catalog */
+const SC=[{mod:'Client Registration',en:'New Registration',ar:'تسجيل جديد',acc:'Open',br:false,su:false,ho:false,acts:['New','View'],fee:true,lines:[['Registration Fee','500.00','250.00']],a:true},
+ {mod:'Client Registration',en:'Renew Registration',ar:'تجديد التسجيل',acc:'Closed',br:true,su:true,ho:false,acts:['New','View'],fee:true,lines:[['Renewal Fee','300.00','150.00'],['Late Renewal Fine','200.00','200.00']],a:true},
+ {mod:'Client Registration',en:'Amend Client Profile',ar:'تعديل بيانات العميل',acc:'Closed',br:true,su:false,ho:false,acts:['New','Amend','View'],fee:false,lines:[],a:true},
+ {mod:'Client Registration',en:'Representative Card',ar:'بطاقة مندوب',acc:'Closed',br:true,su:false,ho:false,acts:['New','Amend','Cancel','View'],fee:true,lines:[['Card Fee','100.00','0.00'],['Printing Fee','50.00','50.00'],['Courier Fee','30.00','30.00']],a:true},
+ {mod:'Client Registration',en:'Pay Charges',ar:'دفع الرسوم',acc:'Closed',br:false,su:true,ho:true,acts:['New','View'],fee:false,lines:[],a:true}];
+const yn=b=>b?'<span class="pill p-ok">Yes</span>':'<span class="pill">No</span>';
+function vCatalog(){return head('Configuration','Service Catalog','Every service with its access, broker and status rules and its fees (CR-47). Fee amounts are sample values.',`<button class="btn dark" data-a="scAdd">${ic('plus','width:16px;height:16px')}Add Service</button>`)+
+ tbl(['Service','Module','Access','Broker Allowed','Allowed under Suspension','Allowed on Hold','Fees (AED) · AEO','Status',''],SC.map((s,i)=>[`<b style="font-weight:600">${esc(s.en)}</b><div class="hint" dir="rtl">${esc(s.ar)}</div>`,esc(s.mod),s.acc,yn(s.br),yn(s.su),yn(s.ho),s.fee?s.lines.map(l=>`${esc(l[0])}: ${l[1]} · ${l[2]}`).join('<br>'):'No fee',pill(s.a?'Active':'Inactive'),`<div class="row"><button class="btn sm" data-a="scEdit" data-i="${i}">Edit</button><button class="btn sm ${s.a?'no':'ok'}" data-a="scTog" data-i="${i}">${s.a?'Deactivate':'Activate'}</button></div>`]))+`<p class="hint">Every fee has a normal amount and an AEO amount, which can be 0 (BR-47-1).</p>`}
+let scLines=[];
+function scForm(i){const s=i==null?{mod:'Client Registration',en:'',ar:'',acc:'Closed',br:false,su:false,ho:false,acts:['New','View'],fee:false,lines:[]}:SC[i];scLines=s.lines.map(l=>[...l]);
+ const draw=()=>{$('#scL').innerHTML=scLines.map((l,j)=>`<div class="g" style="grid-template-columns:2fr 1fr 1fr auto"><input class="in" data-sl="${j}" data-k="0" value="${esc(l[0])}" placeholder="Fee name" aria-label="Fee name"><input class="in" data-sl="${j}" data-k="1" value="${l[1]}" placeholder="Fee" inputmode="decimal" aria-label="Fee"><input class="in" data-sl="${j}" data-k="2" value="${l[2]}" placeholder="AEO fee" inputmode="decimal" aria-label="AEO fee"><button class="btn sm no" data-sld="${j}">Remove</button></div>`).join('')};
+ modal(`<h3>${i==null?'Add service':'Edit service'}</h3><div class="g2" style="margin-top:12px">${fld('Module',sel('sc_m',['Client Registration','Declarations'],s.mod,null),1)}${fld('Access',`<div class="chk">${['Open','Closed'].map(a=>`<label><input type="radio" name="sc_a" value="${a}"${s.acc===a?' checked':''}>${a}${a==='Open'?' (no login)':' (login)'}</label>`).join('')}</div>`,1)}${fld('Service Name (English)',`<input id="sc_e" class="in" maxlength="150" value="${esc(s.en)}">`,1)}${fld('Service Name (Arabic)',`<input id="sc_ar" class="in" dir="rtl" maxlength="150" value="${esc(s.ar)}">`,1)}</div>
+ <div class="row" style="margin:14px 0;gap:18px">${[['sc_br','Broker Allowed',s.br],['sc_su','Allowed under Suspension',s.su],['sc_ho','Allowed on Hold',s.ho],['sc_fee','Fee Applicable',s.fee]].map(([k,l,c])=>`<label class="sw"><input type="checkbox" id="${k}" ${c?'checked':''}><i></i>${l}</label>`).join('')}</div>
+ <div class="f"><span class="lb">Supported Actions<span class="req">*</span></span><div class="chk">${['New','Amend','Cancel','View'].map(a=>`<label><input type="checkbox" name="sc_x" value="${a}"${s.acts.includes(a)?' checked':''}>${a}</label>`).join('')}</div></div>
+ <div class="f" style="margin-top:12px"><span class="lb">Fee lines (AED): fee and AEO fee</span><div id="scL" style="display:flex;flex-direction:column;gap:8px"></div><div><button class="btn sm" id="scAddL">${ic('plus','width:14px;height:14px')}Add fee line</button></div></div>
+ <div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Save</button></div>`,1);draw();
+ const sync=()=>$$('[data-sl]').forEach(e=>scLines[+e.dataset.sl][+e.dataset.k]=e.value);
+ $('#scAddL').onclick=()=>{sync();scLines.push(['','','']);draw()};$('#scL').onclick=e=>{const b=e.target.closest('[data-sld]');if(b){sync();scLines.splice(+b.dataset.sld,1);draw()}};
+ $('#go').onclick=()=>{sync();clearErr();let bad=0;if(!v('sc_e')){err('sc_e','This field is mandatory.');bad=1}if(!v('sc_ar')){err('sc_ar','This field is mandatory.');bad=1}const acts=$$('[name=sc_x]:checked').map(x=>x.value);if(!acts.length){toast('Select at least one supported action.',1);bad=1}
+  const fee=$('#sc_fee').checked;if(fee&&(!scLines.length||scLines.some(l=>!l[0].trim()||!/^\d+(\.\d{1,2})?$/.test(l[1])||!/^\d+(\.\d{1,2})?$/.test(l[2])))){toast('Enter every fee line: a name, a fee and an AEO fee (0 or more, up to 2 decimals).',1);bad=1}if(bad)return;
+  const o={mod:v('sc_m'),en:v('sc_e'),ar:v('sc_ar'),acc:$('[name=sc_a]:checked').value,br:$('#sc_br').checked,su:$('#sc_su').checked,ho:$('#sc_ho').checked,acts,fee,lines:fee?scLines.map(l=>[l[0],Number(l[1]).toFixed(2),Number(l[2]).toFixed(2)]):[],a:i==null?true:SC[i].a};
+  if(i==null)SC.push(o);else SC[i]=o;close();toast('The service has been saved.');route()}}
+A.scAdd=()=>scForm(null);A.scEdit=el=>scForm(+el.dataset.i);
+A.scTog=el=>{const s=SC[+el.dataset.i];confirmBox(s.a?'Deactivate service':'Activate service',`Are you sure you want to ${s.a?'deactivate':'activate'} “${esc(s.en)}”?`,()=>{s.a=!s.a;close();toast(`“${s.en}” has been ${s.a?'activated':'deactivated'}.`);route()},s.a?'no':'ok')};
+/* amendment rules */
+const RULES=['Read-only','Editable – no approval','Editable – approval required'];
+const AR={'Local Company':[['Contact person details','Contact Person Name',1],['Contact person details','Contact Person Email (OTP)',1],['Contact person details','Contact Person Designation',1],['Contact person details','Contact Person Mobile',1],['License details','Company Name',2],['License details','License Country',0],['License details','License Type',0],['License details','License Authority',2],['License details','License Number',2],['License details','License Issue / Valid From / Valid To',2],['Business address','Business Address',1],['Business address','City',1],['Business address','Postal Code, Website',1],['Ownership details','Ownership Type',2],['Ownership details','Owners / Partners',2],['Business roles and activities','Business Roles',2],['Business roles and activities','Business Activities',2],['Tax registration details','Tax Registration Number and Date',2],['Official communication','Email Address 1 and 2 (OTP)',1],['Official communication','Mobile Number',1]],
+ [FOREIGN]:[['Contact person details','Contact Person Name, Designation, Mobile',1],['Contact person details','Contact Person Email (OTP)',1],['Company and license details','Company Name',2],['Company and license details','Country',0],['Company and license details','License Number and Dates',2],['Company and license details','EORI, WCO TIN, DUNS, GLN, LEI',2],['Tax registration details','National Tax Registration ID',2],['Business roles','Business Roles',2],['Official communication','Email Address 1 and 2 (OTP)',1],['Official communication','Mobile Number',1]]};
+let arType='Local Company';
+function vAmend(){return head('Configuration','Amendment Rules','For each field of the registration, whether a registered company can change it, and whether customs must approve the change (CR-48).')+
+ `<section class="sec"><div class="chk">${Object.keys(AR).map(t=>`<label><input type="radio" name="art" value="${esc(t)}"${t===arType?' checked':''}>${esc(t)}</label>`).join('')}</div></section>`+
+ tbl(['Section','Field','Amendment Rule'],AR[arType].map((r,i)=>[esc(r[0]),esc(r[1]),`<select class="in" data-ar="${i}" aria-label="Rule for ${esc(r[1])}" style="max-width:300px">${RULES.map((o,j)=>`<option value="${j}"${j===r[2]?' selected':''}>${o}</option>`).join('')}</select>`]))+
+ `<div class="row end"><button class="btn grey" data-a="arCancel">Cancel</button><button class="btn dark" data-a="arSave">Save</button></div>`}
+A.arSave=()=>{$$('[data-ar]').forEach(e=>AR[arType][+e.dataset.ar][2]=+e.value);toast('The settings have been saved successfully.')};A.arCancel=()=>{route();toast('Saved values reloaded.')};
+
+/* countries (CR-50) — sample */
+const CM=[['United Arab Emirates','دولة الإمارات','AE','+971',1],['Saudi Arabia','المملكة العربية السعودية','SA','+966',1],['Oman','عُمان','OM','+968',1],['Qatar','قطر','QA','+974',1],['Bahrain','البحرين','BH','+973',1],['Kuwait','الكويت','KW','+965',1],['Jordan','الأردن','JO','+962',0],['Egypt','مصر','EG','+20',0],['India','الهند','IN','+91',0],['China','الصين','CN','+86',0],['Germany','ألمانيا','DE','+49',0],['Netherlands','هولندا','NL','+31',0],['Turkey','تركيا','TR','+90',0],['United Kingdom','المملكة المتحدة','GB','+44',0],['Pakistan','باكستان','PK','+92',0]].map(([en,ar,c,d,l])=>({en,ar,c,d,l:!!l,a:true}));
+let ctTab='master';
+const flag=c=>`<span class="flagc" aria-hidden="true">${c}</span>`;
+function vCountries(){const tabs=`<div class="tabs"><button class="${ctTab==='master'?'on':''}" data-a="ctTab" data-t="master">Country Master</button><button class="${ctTab==='local'?'on':''}" data-a="ctTab" data-t="local">Local Registration Countries</button></div>`;
+ return head('Configuration','Countries','One country list for the product, and the countries whose companies register as local companies (CR-50). Sample values.',ctTab==='master'?`<button class="btn dark" data-a="ctAdd">${ic('plus','width:16px;height:16px')}Add Country</button>`:'')+tabs+
+ (ctTab==='master'?tbl(['Flag','Country Name (English)','Country Name (Arabic)','Country Code','Dialing Code','Status',''],CM.map((x,i)=>[flag(x.c),esc(x.en),`<span dir="rtl">${esc(x.ar)}</span>`,x.c,x.d,pill(x.a?'Active':'Inactive'),`<div class="row"><button class="btn sm" data-a="ctEdit" data-i="${i}">Edit</button><button class="btn sm ${x.a?'no':'ok'}" data-a="ctTog" data-i="${i}">${x.a?'Deactivate':'Activate'}</button></div>`]))+`<p class="hint">The country code is the prefix of the registration code (BR-12A-2). Flags show here as their code; the real screen uses the uploaded flag icon.</p>`
+ :`<section class="sec">${secH('globe','Local registration countries','Companies licensed in a ticked country register as Local Company; all other countries use the Foreign Company (ACI) form.')}<div class="chk">${CM.filter(x=>x.a).map(x=>`<label><input type="checkbox" name="lc" value="${x.c}"${x.l?' checked':''}>${flag(x.c)} ${esc(x.en)}</label>`).join('')}</div><div class="row end"><button class="btn dark" data-a="lcSave">Save</button></div></section>`)}
+A.ctTab=el=>{ctTab=el.dataset.t;route()};
+A.lcSave=()=>{const s=$$('[name=lc]:checked').map(x=>x.value);if(!s.length)return toast('Select at least one local registration country.',1);CM.forEach(x=>x.l=s.includes(x.c));toast('The settings have been saved successfully.')};
+A.ctTog=el=>{const x=CM[+el.dataset.i];confirmBox(x.a?'Deactivate country':'Activate country',`Are you sure you want to ${x.a?'deactivate':'activate'} ${esc(x.en)}?`,()=>{x.a=!x.a;close();toast(`${x.en} has been ${x.a?'activated':'deactivated'}.`);route()},x.a?'no':'ok')};
+function ctForm(i){const x=i==null?{en:'',ar:'',c:'',d:''}:CM[i];modal(`<h3>${i==null?'Add country':'Edit country'}</h3><div class="g2" style="margin-top:12px">${fld('Country Name (English)',`<input id="cf_en" class="in" maxlength="100" value="${esc(x.en)}">`,1)}${fld('Country Name (Arabic)',`<input id="cf_ar" class="in" dir="rtl" maxlength="100" value="${esc(x.ar)}">`,1)}${fld('Country Code',`<input id="cf_c" class="in" maxlength="2" value="${esc(x.c)}"${i==null?'':' readonly'}>`,1,'2 letters (ISO 3166).')}${fld('Dialing Code',`<input id="cf_d" class="in" maxlength="5" value="${esc(x.d)}" placeholder="+971">`,1)}${fld('Flag Icon',`<input type="file" id="cf_f" class="in" accept=".png,.svg" style="padding-top:8px">`,i==null,'PNG or SVG, max 100 KB.',1)}</div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Save</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;if(!v('cf_en')){err('cf_en','This field is mandatory.');bad=1}if(!v('cf_ar')){err('cf_ar','This field is mandatory.');bad=1}if(!/^[A-Za-z]{2}$/.test(v('cf_c'))){err('cf_c','Enter 2 letters.');bad=1}else if(i==null&&CM.some(y=>y.c===v('cf_c').toUpperCase())){err('cf_c','This country code already exists.');bad=1}if(!/^\+\d{1,4}$/.test(v('cf_d'))){err('cf_d','+ followed by 1–4 digits.');bad=1}if(i==null&&!files('cf_f').length){err('cf_f','Please upload the flag icon.');bad=1}if(bad)return;
+  const o={en:v('cf_en'),ar:v('cf_ar'),c:v('cf_c').toUpperCase(),d:v('cf_d')};if(i==null)CM.push({...o,l:false,a:true});else Object.assign(CM[i],o);close();toast('The country has been saved.');route()}}
+A.ctAdd=()=>ctForm(null);A.ctEdit=el=>ctForm(+el.dataset.i);
+
+/* help texts (CR-56) — sample */
+const HT=[['Registration type','Local Company','Companies licensed in one of the local registration countries (currently the GCC countries), registering to import, export or provide customs and logistics services.'],['Registration type','Foreign Company (ACI)','Companies based outside the local registration countries that submit Advance Cargo Information: airlines, shipping lines, their agents and freight forwarders.'],['Service','Company Registration','Register your company with customs to start submitting declarations and manifests.'],['Form field','EU EORI Number','Economic Operators Registration and Identification number issued in the European Union.'],['Form field','WCO TIN Number','Trader Identification Number under the World Customs Organization standard.'],['Form field','D&B DUNS Number','9-digit Dun & Bradstreet number identifying your company.'],['Form field','GS1 GLN','13-digit Global Location Number issued by GS1.'],['Form field','GLEIF LEI','20-character Legal Entity Identifier issued under GLEIF.'],['Form field','Legacy System Registration Code','Your registration code in the previous customs system, if any.']].map(([t,i,en])=>({t,i,en,ar:'',a:true}));
+let htType='';
+function vHelp(){const rows=HT.filter(h=>!htType||h.t===htType);return head('Configuration','Help Texts','Tooltips of form fields and descriptions of registration types and services (CR-56). Sample texts.')+
+ `<section class="sec"><div class="g">${fld('Item Type',sel('htType',['Form field','Registration type','Service'],htType))}</div></section>`+
+ tbl(['Item Type','Item','Text (English)','Status',''],rows.map(h=>{const i=HT.indexOf(h);return[h.t,`<b style="font-weight:600">${esc(h.i)}</b>`,esc(h.en),pill(h.a?'Active':'Inactive'),`<button class="btn sm" data-a="htEdit" data-i="${i}">Edit</button>`]}))}
+A.htEdit=el=>{const h=HT[+el.dataset.i];modal(`<h3>Edit help text</h3><p class="hint" style="font-size:13px">${esc(h.t)} · ${esc(h.i)}</p><div class="g2" style="grid-template-columns:minmax(0,1fr)">${fld('Text (English)',`<textarea id="ht_en" class="in" maxlength="300">${esc(h.en)}</textarea>`,1,'Max 300 characters.')}${fld('Text (Arabic)',`<textarea id="ht_ar" class="in" dir="rtl" maxlength="300">${esc(h.ar)}</textarea>`,1)}<label class="sw"><input type="checkbox" id="ht_a"${h.a?' checked':''}><i></i>Active</label></div><div class="row end" style="margin-top:14px"><button class="btn grey" data-a="close">Cancel</button><button class="btn dark" id="go">Save</button></div>`);
+ $('#go').onclick=()=>{clearErr();let bad=0;if(!v('ht_en')){err('ht_en','This field is mandatory.');bad=1}if(!v('ht_ar')){err('ht_ar','This field is mandatory.');bad=1}if(bad)return;Object.assign(h,{en:v('ht_en'),ar:v('ht_ar'),a:$('#ht_a').checked});close();toast('The help text has been saved.');route()}};
+
+/* ================= ROUTER & EVENTS ================= */
+const VIEWS={payments:vPayments,companies:vCompanies,holdreq:vHoldReq,lov:vLov,map:vMap,params:vParams,hierarchy:vHier,catalog:vCatalog,amend:vAmend,countries:vCountries,help:vHelp};
+const allowed=h=>{const ks=navItems().flatMap(([,it])=>it.flatMap(x=>[x[0],...(x[4]||[]).map(y=>y[0])]));return ks.includes(h)};
+let lastPage='';
+function route(){let h=location.hash.slice(1);
+ if(h.startsWith('req-')){side(backTo);$('#main').innerHTML=vReq(h.slice(4));return}
+ if(h.startsWith('co-')&&role!=='admin'){if(lastPage!==h)ctab='';lastPage=h;side('companies');$('#main').innerHTML=vCompany(h.slice(3));return}
+ if(!allowed(h)){h=firstPage();history.replaceState(null,'','#'+h)}
+ if(h!==lastPage){tab='';if(h!=='params')holRows=null;if(h!=='map')docRows=null}
+ lastPage=h;backTo=h;side(h);const [b,k]=h.split('-');
+ $('#main').innerHTML=(b==='my'||b==='team')?(k?vList(b,k):vSummary(b)):VIEWS[h]()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+A.close=close;A.back=()=>{location.hash=backTo};A.tab=el=>{tab=el.dataset.t;route()};A.dl=()=>toast('Prototype: the file would download here.');
+A.clearList=el=>{F[el.dataset.k]={};route()};A.clearQuick=el=>{delete F[el.dataset.k].quick;route()};A.clearC=()=>{for(const k in FC)delete FC[k];route()};A.clearP=()=>{for(const k in FP)delete FP[k];route()};
+A.goList=el=>{const s=el.dataset.s,q=el.dataset.f;const u=me();const list=(s==='my'?myTasks(u):teamTasks(u)).filter(QUICK[q]);const k=(list[0]||{}).k||'new';F[s+'-'+k]={quick:q};location.hash=s+'-'+k};
+A.coQuick=el=>{for(const k in FC)delete FC[k];FC.st=el.dataset.s;route()};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el,e)}});
+document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
+ if(id==='fL'){const fr=v('l_fr'),tt=v('l_tt');clearErr();if(fr&&tt&&tt<fr)return err('l_tt','To cannot be before From.');if(v('l_id')&&!/^\d{1,10}$/.test(v('l_id')))return err('l_id','Digits only, up to 10 digits.');F[e.target.dataset.k]={id:v('l_id'),co:v('l_co'),rt:v('l_rt'),wf:v('l_wf'),sup:v('l_sup'),off:v('l_off'),fr,tt};route()}
+ if(id==='fP'){const fr=v('p_fr'),tt=v('p_tt');clearErr();if(fr&&tt&&tt<fr)return err('p_tt','To cannot be before From.');Object.assign(FP,{q:v('p_q'),s:v('p_s'),fr,tt});route()}
+ if(id==='fC'){Object.assign(FC,{code:v('c_code'),n:v('c_n'),st:v('c_st'),rt:v('c_rt'),aeo:$('#c_aeo').checked});route()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='lovSel'){lovName=t.value;route()}if(t.id==='htType'){htType=t.value;route()}
+ if(t.name==='mrt'){mRT=t.value;route()}if(t.id==='mLT'){mLT=t.value;route()}if(t.id==='mRole'){mRole=t.value;route()}if(t.id==='mDocLT'){mDocLT=t.value;docRows=null;route()}
+ if(t.name==='art'){arType=t.value;route()}
+ if(t.dataset.av){const u=U[t.dataset.av];u.av=t.checked;t.parentElement.lastChild.textContent=t.checked?'Yes':'No';toast(`${u.n} is ${t.checked?'available':'not available'} for assignment.`)}
+ const r=location.hash.startsWith('#req-')&&rq(location.hash.slice(5));
+ if(r&&t.dataset.ck){(r.chk[t.dataset.ck]??={}).ok=t.checked}
+ if(r&&t.dataset.ckd){(r.chk[t.dataset.ckd]??={}).d=t.value}
+ if(r&&t.dataset.ckf&&t.files[0]){(r.chk[t.dataset.ckf]??={}).f=t.files[0].name;r.cvf=v('cvf');r.cvt=v('cvt');route()}
+ if(r&&(t.id==='cvf'||t.id==='cvt')){r.cvf=v('cvf');r.cvt=v('cvt')}});
+window.__dbg={rq,R,C,HR};route();
+}
+</script>
+</body>
+</html>

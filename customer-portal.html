@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayan ACI client registration prototype</title>
+<meta name="claude:search" content="A clickable prototype of the customs client portal for companies, styled like the Bayan ACI platform. A visitor registers a local or foreign company in one sectioned form, tracks and pays for the request, then signs in to renew the registration, update the profile, request representative cards, manage users, roles and business associations, and confirm contact details. Deep blue gradient side panel with a white main panel and pale section cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111827;--txt:#1f2937;--mut:#64748b;--line:#d5dde7;--soft:#f8fafc;--sline:#e6ebf1;--blue:#0b5a8c;--act:#2f80c8;--red:#e11d48;--ok:#16a34a;--okbg:#dcfce7;--warn:#92400e;--warnbg:#fef3c7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--txt);font:14px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;background:linear-gradient(180deg,#0a5b96 0,#063b68 30%,#022246 65%,#001a33 100%) fixed}
+h1,h2,h3{margin:0;line-height:1.2}a{color:var(--act);text-decoration:none}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid #7cb7ea;outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 20px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn.dark{background:#0f172a;border-color:#0f172a;color:#fff}.btn.grey{background:#f1f5f9;border-color:#f1f5f9;color:#334155;font-weight:500}
+.btn:disabled{background:#e5e7eb;border-color:#e5e7eb;color:#9ca3af;cursor:not-allowed}
+.btn.link{background:none;border:0;padding:0;min-height:auto;color:var(--act);font-weight:600}
+.btn.sm{min-height:34px;padding:0 12px;font-size:12.5px}.btn.no{border-color:#fecdd3;color:var(--red)}.btn.ok{border-color:#bbf7d0;color:#15803d}
+.cancel{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--red);font-size:14px;cursor:pointer;min-height:40px;padding:0 8px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px}
+.shell{min-height:100vh;display:flex;flex-wrap:wrap}
+aside{flex:0 1 440px;color:#fff;padding:40px 36px 28px;display:flex;flex-direction:column;gap:22px}
+.logo{font-size:26px;font-weight:600;letter-spacing:-.01em}.logo span{color:#f0525a;font-size:18px;font-weight:600;margin-left:4px}
+.kick{font-size:11.5px;font-weight:600;color:#f0525a;text-transform:uppercase;margin-top:28px}
+aside h1{font-size:44px;font-weight:700;margin:8px 0 14px}aside p{margin:0;color:#dbe6f3;font-size:15px;line-height:1.65;max-width:360px}
+.acct{display:flex;gap:12px;align-items:center;background:rgb(255 255 255/.1);border-radius:10px;padding:12px 16px}
+.acct small{display:block;font-size:10px;font-weight:600;color:#b9c9da;text-transform:uppercase}.acct b{font-size:14px}.acct svg{color:#f0525a}
+.steps{display:flex;flex-direction:column}
+.steps button{position:relative;display:flex;gap:14px;align-items:flex-start;text-align:start;padding:0 0 22px;border:0;background:none;color:#fff;cursor:pointer}
+.steps button:not(:last-child)::after{content:"";position:absolute;left:17px;top:38px;bottom:2px;width:2px;background:rgb(255 255 255/.18)}
+.steps i{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:600;background:rgb(255 255 255/.08);border:2px solid rgb(255 255 255/.22);color:#aebfd2}
+.steps b{display:block;font-size:14px;font-weight:600;color:#c3d0de;margin-top:5px}.steps small{display:block;font-size:12px;color:#8fa4ba}
+.steps .on i{background:var(--act);border-color:var(--act);color:#fff;box-shadow:0 0 0 6px rgb(47 128 200/.25)}.steps .on b{color:#fff}.steps .on small{color:#cfe0f1}
+.steps .dn i{background:#22c55e;border-color:#22c55e;color:#fff}.steps .dn b{color:#4ade80}
+.sfoot{margin-top:auto;display:flex;flex-direction:column;gap:16px;padding-top:24px}
+.lang{width:max-content;background:rgb(255 255 255/.04);color:#fff;border:1px solid rgb(255 255 255/.35);border-radius:6px;min-height:40px;padding:0 10px;font-size:13px;font-weight:600}
+.lang option{color:#111}
+.links{display:flex;gap:18px;font-size:13px}.links a{color:#dbe6f3}.copy{font-size:13px;color:#8fa4ba}
+.panel{flex:999 1 600px;background:#fff;border-radius:24px;margin:14px;padding:28px 30px 20px;display:flex;flex-direction:column;gap:20px}
+.bar{height:4px;background:#e5e7eb;border-radius:4px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue);transition:width .3s}
+.ph1 small{font-size:12.5px;font-weight:600;color:var(--blue)}.ph1 h2{font-size:22px;font-weight:600;color:var(--ink);margin:4px 0}.ph1 p{margin:0;font-size:13px;color:var(--mut)}
+.note{display:flex;gap:10px;align-items:center;background:#eff6ff;border:1px solid #cfe2fb;border-radius:10px;padding:14px 18px;font-size:13px;color:#1d4ed8}
+.sec{background:var(--soft);border:1px solid var(--sline);border-radius:16px;padding:22px 22px 24px;display:flex;flex-direction:column;gap:18px}
+.sh{display:flex;gap:14px;align-items:center}.sh .ic{flex:0 0 38px;height:38px;border-radius:50%;background:#dcebf8;color:var(--blue);display:grid;place-items:center}
+.sh h3{font-size:16.5px;font-weight:600;color:var(--blue)}.sh p{margin:0;font-size:13px;color:#4b5563}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}@media(max-width:700px){.g2{grid-template-columns:minmax(0,1fr)}}
+.g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:14px 16px}
+.f{display:flex;flex-direction:column;gap:6px}.f.full{grid-column:1/-1}
+.f label{font-size:13px;color:var(--txt);display:flex;align-items:center;gap:6px;flex-wrap:wrap}.req{color:var(--red);margin-left:-5px}
+.in{width:100%;height:44px;border:1px solid var(--line);border-radius:6px;padding:0 16px;background:#fff;color:var(--ink);font-size:15px}
+.in::placeholder{color:#94a3b8}.in:focus{outline:none;border-color:var(--act);box-shadow:0 0 0 3px rgb(47 128 200/.15)}
+select.in{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:38px}
+select.in:invalid,select.in.ph{color:#94a3b8}
+textarea.in{height:92px;padding:12px 16px;resize:vertical}.in[readonly],.in:disabled{background:#f1f5f9}
+.phn{display:flex;border:1px solid var(--line);border-radius:6px;background:#fff;height:44px}.phn:focus-within{border-color:var(--act)}
+.phn select{border:0;border-right:1px solid var(--line);background:none;padding:0 8px 0 12px;font-size:13.5px;color:var(--txt)}.phn input{border:0;flex:1;padding:0 14px;font-size:15px;background:none;outline:none}
+.f.err .in,.f.err .phn{border-color:var(--red)}.f .msg{font-size:12px;color:var(--red)}
+.hint{font-size:11.5px;color:var(--mut);display:flex;gap:5px;align-items:flex-start}.hint svg{width:13px;height:13px;margin-top:2px}
+.ok{font-size:12px;color:var(--ok);display:flex;gap:5px;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vb{display:flex;gap:8px;align-items:center}.vb .btn{flex:none;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:8px;padding:0 14px;min-height:40px;border:1px solid var(--line);border-radius:999px;font-size:13px;cursor:pointer;background:#fff}
+.chips label:has(input:checked){border-color:var(--act);background:#eef6fd;color:var(--blue);font-weight:600}
+.pbox{border:1px solid var(--sline);background:#fff;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px dashed #c6d2df;border-radius:10px;background:#fff}
+.doc .dn{display:flex;gap:12px;align-items:center}.doc .dn .ic{width:38px;height:38px;border-radius:8px;background:#f1f5f9;display:grid;place-items:center;color:#475569}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;background:#f1f6fb;border:1px solid #dbe7f3;border-radius:12px;padding:14px 18px}
+.info span{font-size:12px;color:var(--mut)}.info b{display:block;font-size:14px;color:var(--ink)}.info b span{font-size:inherit;color:inherit}.info b span.pill{font-size:11.5px}
+.banner{border-radius:10px;padding:14px 18px;background:var(--warnbg);color:var(--warn);font-size:13px;border:1px solid #fde68a}
+.foot{position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;padding:14px 0 6px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.foot .left{font-size:13.5px;color:#4b5563}
+.opt{display:flex;gap:16px;align-items:center;padding:18px 20px;border:1px solid #edf1f5;border-radius:12px;cursor:pointer;background:#fff}
+.opt:has(input:checked){border-color:var(--act);background:#f5faff}.opt input{position:absolute;opacity:0}
+.opt .n{flex:0 0 44px;height:44px;border-radius:8px;background:#f1f5f9;display:grid;place-items:center;color:#94a3b8;font-weight:600}
+.opt:has(input:checked) .n{background:var(--act);color:#fff}
+.opt b{font-size:14.5px;font-weight:600;color:var(--ink)}.opt p{margin:2px 0 0;font-size:13px;color:#4b5563}
+.big{display:flex;gap:16px;align-items:center}.big .ic{flex:0 0 52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#1e6fb3,#0b4f86);color:#fff;display:grid;place-items:center;box-shadow:0 6px 14px rgb(11 79 134/.3)}
+.big h2{font-size:22px;font-weight:600;color:var(--ink)}.big p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.band{margin:0 -30px -20px;background:#f6f8fa;border-radius:0 0 24px 24px;padding:16px 30px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;font-size:14px;color:#4b5563}
+dialog{border:0;border-radius:18px;padding:26px;width:min(440px,92vw);color:var(--txt);max-height:90vh}dialog.wide{width:min(820px,96vw)}dialog::backdrop{background:rgb(2 20 40/.6)}
+dialog h3{font-size:19px;font-weight:600;color:var(--ink);margin-bottom:6px}dialog p{font-size:13.5px}
+#toast{position:fixed;inset-inline:0;top:20px;margin:auto;width:max-content;max-width:92vw;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;font-size:13.5px;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:none}
+.login{min-height:100vh;background:radial-gradient(ellipse at 45% 50%,#16295a 0,#0c1838 45%,#0a1330 100%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:56px;padding:56px clamp(20px,6vw,90px);position:relative;overflow:hidden;color:#fff}
+.login::before{content:"";position:absolute;width:760px;height:760px;left:calc(50% - 470px);top:calc(50% - 380px);border-radius:50%;background:radial-gradient(rgb(120 150 220/.28) 1.2px,transparent 1.6px) 0 0/9px 9px;mask:radial-gradient(circle,#000 55%,transparent 71%)}
+.hero{position:relative;flex:1 1 480px;max-width:600px;display:flex;flex-direction:column;gap:22px}
+.hero .logo{font-size:40px;font-weight:700}.hero .logo span{color:#fff;font-size:22px;font-weight:700}
+.hero h1{font-size:clamp(38px,5vw,56px);font-weight:700;line-height:1.18}.hero h1 em{font-style:normal;background:linear-gradient(90deg,#38bdf8,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;font-size:17px;color:#c9d3e6;line-height:1.65}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:18px}
+.feat div{display:flex;flex-direction:column;gap:6px}.feat .ic{width:44px;height:44px;border-radius:8px;background:#1c3576;display:grid;place-items:center;color:#a9c4ff}
+.feat b{font-size:14px}.feat span{font-size:13px;color:#9aa7c2}
+.lcard{position:relative;flex:0 1 380px;background:#fff;color:var(--txt);border-radius:20px;padding:30px 34px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px rgb(0 0 0/.35)}
+.lcard h2{font-size:21px;font-weight:600;color:var(--ink);text-align:center}.lcard .sub{margin:-8px 0 4px;text-align:center;color:var(--mut);font-size:14px}
+.ish{display:flex;align-items:center;gap:10px;background:#334155;color:#fff;border:0;border-radius:8px;height:44px;padding:0 18px;font-size:14px;font-weight:600;cursor:pointer}.ish span{flex:1;text-align:start}
+.or{display:flex;align-items:center;gap:12px;font-size:13px;color:#94a3b8}.or::before,.or::after{content:"";flex:1;height:1px;background:#e5e7eb}
+.lcard .in{height:42px;font-size:14px}
+.lcard .lsel{align-self:flex-end;border:1px solid var(--line);border-radius:6px;height:36px;padding:0 10px;font-size:13px;background:#fff}
+.legal{font-size:11.5px;color:#94a3b8;text-align:center;margin:0}
+.lcopy{position:absolute;bottom:18px;right:clamp(20px,6vw,90px);font-size:12px;color:#8090ad}
+.demo{border:1px dashed #c6d2df;border-radius:10px;padding:8px 12px;font-size:12.5px}.demo summary{cursor:pointer;font-weight:600;color:var(--blue)}.demo table{width:100%;margin-top:6px;border-collapse:collapse}.demo td{padding:3px 4px;color:#475569}
+/* company portal */
+aside.pside{flex:0 1 300px;padding:28px 20px 22px;gap:18px}.pside .logo{padding:0 8px}
+.who{display:flex;gap:12px;align-items:center;background:rgb(255 255 255/.1);border-radius:12px;padding:12px 14px}
+.who .av{flex:0 0 38px;height:38px;border-radius:50%;background:#2f80c8;display:grid;place-items:center;font-weight:600;font-size:13px}
+.who b{display:block;font-size:14px;line-height:1.3}.who small{font-size:12px;color:#b9c9da;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px}
+nav.menu{display:flex;flex-direction:column;gap:2px}
+nav.menu a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;color:#d6e2ee;font-size:14px}
+nav.menu a:hover{background:rgb(255 255 255/.07)}nav.menu a.on{background:#2f80c8;color:#fff;font-weight:600}nav.menu .lk{margin-left:auto;opacity:.75}
+.lout{display:inline-flex;gap:8px;align-items:center;justify-content:center;background:none;border:1px solid rgb(255 255 255/.35);color:#fff;border-radius:8px;min-height:40px;cursor:pointer;font-size:13.5px}
+.pill{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;background:#f1f5f9;color:#475569}
+.p-blue{background:#e0edfb;color:#0b5a8c}.p-amb{background:var(--warnbg);color:var(--warn)}.p-red{background:#ffe4e6;color:#be123c}.p-ok{background:var(--okbg);color:#15803d}
+.tw{overflow-x:auto;border:1px solid var(--sline);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+.tw th{background:#f8fafc;color:#475569;font-weight:600;font-size:12.5px;text-align:start;padding:11px 12px;border-bottom:1px solid var(--sline);white-space:nowrap}
+.tw td{padding:11px 12px;border-bottom:1px solid #eef2f6;vertical-align:middle}.tw tr:last-child td{border-bottom:0}.empty{padding:26px!important;text-align:center;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:6px;padding:18px;border:1px solid var(--sline);border-radius:14px;background:#fff;color:var(--txt)}.tile:hover{border-color:var(--act)}
+.tile .ic{width:40px;height:40px;border-radius:10px;background:#dcebf8;color:var(--blue);display:grid;place-items:center}.tile b{font-size:14.5px;color:var(--ink)}.tile span:last-child{font-size:12.5px;color:var(--mut)}
+.tile.off{opacity:.6}.tile.off .ic{background:#f1f5f9;color:#94a3b8}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--sline);overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;font-size:13.5px;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--blue);font-weight:600;border-bottom-color:var(--blue)}
+.fees{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--sline);border-radius:12px;padding:14px 18px}
+.fees div{display:flex;justify-content:space-between;font-size:13.5px}.fees .tot{border-top:1px solid var(--sline);padding-top:8px;margin-top:4px;font-weight:600;font-size:15px;color:var(--ink)}
+.rt{font-size:10.5px;font-weight:600;padding:1px 8px;border-radius:999px}.t0{background:#f1f5f9;color:#64748b}.t1{background:var(--okbg);color:#15803d}.t2{background:var(--warnbg);color:var(--warn)}
+.f.chg .in{border-color:#86b7e6;background:#f5faff}
+.rules{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;font-size:12.5px;color:#94a3b8}.rules li{display:flex;gap:6px;align-items:center}.rules li.ok{color:#15803d}
+.mail{background:#f8fafc;border:1px solid var(--sline);border-radius:10px;padding:14px 16px;font-size:13px;margin:10px 0;line-height:1.6}
+.pick{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pick button{display:flex;justify-content:space-between;gap:10px;text-align:start;border:1px solid var(--sline);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13.5px}.pick button:hover{border-color:var(--act)}
+.f>span>.req{margin-left:1px}.chk1{display:flex!important;gap:8px;align-items:center;font-size:13.5px;min-height:44px;cursor:pointer}.chk1 input{width:18px;height:18px}
+@media(max-width:900px){aside{flex-basis:100%}.steps{display:none}aside h1{font-size:34px}.panel{margin:0 0 0;border-radius:24px 24px 0 0;padding:22px 16px}.band{margin:0 -16px -22px;padding:16px}.feat{grid-template-columns:minmax(0,1fr)}nav.menu{flex-direction:row;flex-wrap:wrap}}
+.subh{font-size:13.5px;font-weight:600;color:var(--blue);border-top:1px dashed var(--sline);padding-top:14px;margin-top:2px}.g2>.subh:first-child{border-top:0;padding-top:0}
+.tip{display:inline-grid;place-items:center;margin-left:6px;color:var(--act);cursor:help;position:relative;vertical-align:-2px}
+.tip:hover::after,.tip:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:130%;transform:translateX(-50%);width:240px;background:#0f172a;color:#fff;font-size:12px;font-weight:400;line-height:1.45;padding:8px 10px;border-radius:8px;z-index:20;white-space:normal}
+.phn select:invalid,.phn select option[value=""]{color:var(--mut)}
+.pub{min-height:100vh;background:#f4f7fb;display:flex;flex-direction:column}
+.tbar{display:flex;justify-content:space-between;align-items:center;padding:14px 40px;background:#fff;border-bottom:1px solid var(--sline);position:sticky;top:0;z-index:5}.tbar nav a:not(.btn){font-size:14px;font-weight:500;color:var(--txt);text-decoration:none}.tbar .logo{font-size:24px}
+.phero{background:linear-gradient(135deg,#0b5a8c,#062a4a);color:#fff;padding:56px 40px}.phero h1{font-size:36px;font-weight:600;margin:0 0 10px;line-height:1.2}.phero h1 em{font-style:normal;color:#7cc4ff}.phero p{margin:0;font-size:16px;color:#cfe0f1;max-width:640px}
+.pbody{padding:32px 40px;width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box;flex:1}.pbody>h2{font-size:20px;color:var(--ink);margin:0 0 16px}
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.stile{background:#fff;border:1px solid var(--sline);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--txt);font-size:13.5px}.stile .ic{width:44px;height:44px;border-radius:12px;background:#dcebf8;color:var(--blue);display:grid;place-items:center}
+.stile b{font-size:16px;color:var(--ink)}.stile em{font-style:normal;margin-top:auto;font-weight:600;color:var(--act);display:flex;gap:6px;align-items:center}a.stile:hover{border-color:var(--act);box-shadow:0 8px 20px rgb(11 79 134/.1)}.stile.off{opacity:.65}.stile.off em{color:var(--mut)}
+.svc2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;margin-top:20px}.svc2>div{display:flex;flex-direction:column;gap:18px}@media(max-width:860px){.svc2{grid-template-columns:1fr}}
+.stepsl{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px}.stepsl li span{display:block;color:var(--mut);font-size:13px}
+.kvs{display:flex;flex-direction:column;gap:8px;font-size:13px}.kvs div{display:flex;justify-content:space-between;gap:10px}.kvs span{color:var(--mut)}.kvs b{font-weight:600;text-align:right}
+</style>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OTP='123456';
+/* ---- sample reference lists (to be replaced by CR-17 lists of values) ---- */
+const LIC={
+ 'Commercial License':{auth:['Dubai Department of Economy and Tourism','Abu Dhabi Department of Economic Development','Sharjah Economic Development Department','Ajman Department of Economic Development','RAK Department of Economic Development'],roles:['Importer (Commercial)','Exporter (Commercial)','Air Cargo Agent','Airline','Airline Agent','Shipping Line','Shipping Line Shipping Agent','Shipping Agent','Freight Forwarder','Cargo Handler','Courier'],docs:[['Trade license copy',1],['Owner / partner ID copies',1],['Memorandum of association',0],['Authorization letter for the contact person',0]]},
+ 'Professional License':{auth:['Dubai Department of Economy and Tourism','Abu Dhabi Department of Economic Development','Sharjah Economic Development Department'],roles:['Importer (Professional)','Exporter (Professional)'],docs:[['Professional license copy',1],['Owner ID copy',1],['Customs broker certificate',0]]},
+ 'Industrial License':{auth:['Ministry of Industry and Advanced Technology','Abu Dhabi Department of Economic Development'],roles:['Exporter (Commercial)','Importer (Industrial)'],docs:[['Industrial license copy',1],['Owner / partner ID copies',1],['Industrial exemption certificate',0]]},
+ 'Freezone License':{auth:['Jebel Ali Free Zone Authority','Dubai Multi Commodities Centre','Sharjah Airport International Free Zone','RAK Economic Zone'],fz:true,roles:['Free Zone'],docs:[['Free zone license copy',1],['Owner / partner ID copies',1],['Lease agreement',0]]},
+ 'Govt. Notification License':{auth:['Federal government','Local government'],roles:['Importer (Professional)','Exporter (Professional)'],docs:[['Official notification letter',1]]},
+ 'Govt. Decree':{auth:['Federal government','Local government'],roles:['Importer (Professional)','Exporter (Professional)','Cargo Terminal Operator (CTO)','Cargo Ground Handler'],docs:[['Copy of the decree',1]]},
+ 'SMEs':{auth:['Dubai SME','Khalifa Fund'],roles:[],docs:[['SME license copy',1],['Owner ID copy',1]]}};
+const FZ={'Jebel Ali Free Zone Authority':['JAFZA South','JAFZA North'],'Dubai Multi Commodities Centre':['DMCC'],'Sharjah Airport International Free Zone':['SAIF Zone'],'RAK Economic Zone':['RAKEZ Al Hamra','RAKEZ Al Ghail']};
+const ACT=['General trading','Food and beverages','Vehicles and spare parts','Electronics','Chemicals','Medical products','Building materials','Textiles and garments'];
+const GCC={'United Arab Emirates':['Dubai','Abu Dhabi','Sharjah','Ajman','Ras Al Khaimah','Fujairah','Umm Al Quwain','Al Ain'],'Saudi Arabia':['Riyadh','Jeddah','Dammam'],'Oman':['Muscat','Sohar','Salalah'],'Qatar':['Doha'],'Bahrain':['Manama'],'Kuwait':['Kuwait City']};
+/* country master (CR-50) and the configured local registration countries */
+const CMASTER=[['United Arab Emirates','AE','+971'],['Saudi Arabia','SA','+966'],['Oman','OM','+968'],['Qatar','QA','+974'],['Bahrain','BH','+973'],['Kuwait','KW','+965'],['Jordan','JO','+962'],['Egypt','EG','+20'],['India','IN','+91'],['Pakistan','PK','+92'],['China','CN','+86'],['Singapore','SG','+65'],['Turkey','TR','+90'],['Germany','DE','+49'],['Netherlands','NL','+31'],['Estonia','EE','+372'],['United Kingdom','GB','+44'],['United States','US','+1']];
+const LOCALC=['United Arab Emirates','Saudi Arabia','Oman','Qatar','Bahrain','Kuwait'];
+const GROUPS={'AE-104512':'Al Fattan General Trading LLC','AE-101577':'Emirates Link Shipping Services LLC','SA-300214':'Al Rajhi Holding Group'};
+const TIPS={legacy:'Your registration code in the previous customs system, if any.',eori:'Economic Operators Registration and Identification number issued in the European Union.',wco:'Trader Identification Number under the World Customs Organization standard.',duns:'9-digit Dun & Bradstreet number identifying your company.',gln:'13-digit Global Location Number issued by GS1.',lei:'20-character Legal Entity Identifier issued under GLEIF.',ntax:'Your tax registration number in your own country.'};
+const IDPAT=/^[A-Za-z0-9-]{5,30}$/;
+const COUNTRIES=[...CMASTER.map(c=>c[0])];
+const FROLES=['Airline','Airline Agent','Shipping Line','Shipping Line Shipping Agent','Shipping Agent','Freight Forwarder'];
+const FDOCS=[['Certificate of incorporation',1],['Authorization letter for the contact person',1],['Company profile',0]];
+const DESIG=['Owner','General Manager','Operations Manager','Customs Officer','Other'];
+const PWD=/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s])\S{8,20}$/;
+const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const today=()=>{const d=new Date();return d.toLocaleDateString('en-GB')};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-GB')};
+
+/* ---- requests store (in memory) ---- */
+const reqs={
+ '2026000123':{type:'local',status:'Additional Information Requested',company:'Gulf Horizon Trading LLC',submitted:'10/12/2026',due:'17/12/2026',remarks:'Please upload a clear copy of the trade license; the current copy is cut off at the bottom.',vals:{cName:'Gulf Horizon Trading LLC',cEmail:'ops@gulfhorizon.ae',cDesig:'Operations Manager',cMob:'501234567',cMob_cc:'+971',omob:'45550101',omob_cc:'+971',company:'Gulf Horizon Trading LLC',licCountry:'United Arab Emirates',licType:'Commercial License',licAuth:'Dubai Department of Economy and Tourism',licNo:'1045872',licIssue:'2020-03-01',licFrom:'2026-03-01',licTo:'2027-02-28',addr:'Office 1203, Al Fattan Tower, Al Garhoud',city:'Dubai',own:'Sole Ownership',roles:['Importer (Commercial)'],acts:['General trading'],em1:'customs@gulfhorizon.ae',user:'gulfhorizon',desig:'Owner',fn:'Omar',ln:'Saeed',idType:'Identity Card',idNo:'784-1985-1234567-1',idIssue:'2022-05-10',idExp:'2027-05-09'},verified:{cEmail:1,em1:1,omob:1},partners:[{n:'Omar Saeed',na:'عمر سعيد',it:'Identity Card',no:'784-1985-1234567-1',ic:'United Arab Emirates',d1:'2022-05-10',d2:'2027-05-09',ph:'501234567',em:'omar@gulfhorizon.ae'}],files:{'Owner / partner ID copies':'ids.pdf'},pwdKept:1},
+ '2026000098':{type:'local',status:'Approved – Pending Payment',company:'Al Noor Logistics LLC',submitted:'05/12/2026',approved:'12/12/2026',due:'27/12/2026'},
+ '2026000140':{type:'foreign',status:'Draft',company:'Northsea Freight BV',saved:'14/12/2026',due:'24/12/2026',vals:{cName:'Anna de Vries',cEmail:'anna@northseafreight.example',cDesig:'Customs Manager',company:'Northsea Freight BV',country:'Germany',eori:'DE123456789012345'},verified:{cEmail:1},partners:[],files:{},pwdKept:0}};
+
+/* ---- form state ---- */
+let S=null;
+const blank=type=>({type,vals:{own:'Sole Ownership',roles:[],acts:[]},verified:{},files:{},extra:[],partners:[{}],reqId:null,status:null,showErr:false,respond:null,pwdKept:0});
+
+/* ---- field definitions ---- */
+const fld=(id,label,o={})=>({id,label,...o});
+const lic=()=>LIC[S.vals.licType];
+const contactSec=()=>({t:'Contact details',s:'The contact person for this request, and the official email addresses and mobile customs uses for renewal reminders, decisions and notices. The Request ID is sent to the contact person email.',f:[
+  fld('cName','Contact Person Name',{r:1}),fld('cEmail','Contact Person Email',{r:1,k:'email',otp:1,hint:'Verify with the code we email you. Needed before you save.'}),fld('cDesig','Contact Person Designation',{r:1}),fld('cMob','Contact Person Mobile',{r:1,k:'tel',cc:1}),fld('cLand','Contact Landline Number',{k:'tel',cc:1}),
+  fld('sub1','Official communication',{k:'head'}),fld('em1','Official Email Address 1',{r:1,k:'email',otp:1}),fld('em2','Official Email Address 2',{k:'email',otp:1}),fld('omob','Official Mobile Number',{r:1,k:'tel',cc:1,otp:1,sms:1,hint:'Verify with the code we send by SMS.'})]});
+function sectionsLocal(){return[
+ contactSec(),
+ {t:'Company and license details',s:'As written on your trade license, with the business address and tax registration.',f:[
+  fld('company','Company Name',{r:1,full:1}),fld('licCountry','License Country',{r:1,k:'sel',o:()=>LOCALC,re:1,hint:'Local registration countries set by customs.'}),fld('legacy','Legacy System Registration Code',{tip:1}),
+  fld('licType','License Type',{r:1,k:'sel',o:()=>Object.keys(LIC),re:1,hint:'Changing it clears the authority, roles and activities, and reloads the documents.'}),
+  fld('licAuth','License Authority',{r:1,k:'sel',o:()=>lic()?.auth||[],re:1,dis:()=>!lic()}),
+  fld('fz','Free Zone Name',{r:1,k:'sel',o:()=>FZ[S.vals.licAuth]||[],show:()=>lic()?.fz}),
+  fld('licNo','License Number',{r:1}),fld('licIssue','License Issue Date',{r:1,k:'date'}),fld('licFrom','License Valid From',{r:1,k:'date'}),fld('licTo','License Valid To',{r:1,k:'date'}),
+  fld('sub2','Business address',{k:'head'}),fld('addr','Business Address',{r:1,k:'area',full:1}),fld('city','City',{r:1,k:'sel',o:()=>GCC[S.vals.licCountry]||[],dis:()=>!S.vals.licCountry}),fld('postal','Postal Code'),fld('web','Website',{ph:'https://'}),
+  fld('sub3','Tax registration (optional)',{k:'head'}),fld('trn','Tax Registration Number',{re:1,ph:'15 digits',pat:/^\d{15}$/,patMsg:'Enter 15 digits.'}),fld('trnDate','Tax Registration Date',{k:'date',r:()=>!!S.vals.trn})]},
+ {t:'Ownership details',s:'Sole ownership: one owner. Partnership: two partners or more. Group: enter the registration code of the group company.',own:1,f:[fld('own','Ownership Type',{r:1,k:'sel',o:()=>['Sole Ownership','Partnership','Group'],re:1}),fld('grpCode','Group Client Registration Code',{r:1,re:1,show:()=>S.vals.own==='Group',ph:'e.g. AE-104512',hint:()=>GROUPS[(S.vals.grpCode||'').toUpperCase()]?'Group company: '+GROUPS[S.vals.grpCode.toUpperCase()]:'The customs registration code of the group company. Prototype: try AE-104512.'})]},
+ {t:'Business roles and activities',s:'The roles depend on your license type; the activities depend on the roles.',f:[fld('roles','Business Roles',{r:1,k:'multi',o:()=>lic()?.roles||[],full:1,re:1,empty:()=>lic()?'No business roles are defined yet for this license type (to confirm with customs).':'Choose a license type first.'}),fld('acts','Business Activities',{r:1,k:'multi',o:()=>S.vals.roles.length?ACT:[],full:1,empty:'Choose at least one role first.'})]},
+ adminSec()]}
+function sectionsForeign(){return[
+ contactSec(),
+ {t:'Company and license details',s:'License details are optional. If you enter a license number, the three license dates become mandatory.',f:[
+  fld('company','Company Name',{r:1,full:1}),fld('country','Country',{r:1,k:'sel',o:()=>COUNTRIES.filter(c=>!LOCALC.includes(c))}),fld('licNo','License Number',{re:1}),
+  fld('licIssue','License Issue Date',{k:'date',r:()=>!!S.vals.licNo}),fld('licFrom','License Valid From',{k:'date',r:()=>!!S.vals.licNo}),fld('licTo','License Valid To',{k:'date',r:()=>!!S.vals.licNo}),
+  fld('eori','EU EORI Number',{tip:1}),fld('wco','WCO TIN Number',{re:1,tip:1}),fld('wcoC','WCO TIN Issuing Country',{k:'sel',o:()=>COUNTRIES,r:()=>!!S.vals.wco}),fld('duns','D&B DUNS Number',{tip:1,pat:/^\d{9}$/,patMsg:'Enter 9 digits.'}),fld('gln','GS1 GLN',{tip:1,pat:/^\d{13}$/,patMsg:'Enter 13 digits.'}),fld('lei','GLEIF LEI',{tip:1,pat:/^[A-Z0-9]{20}$/,patMsg:'Enter 20 letters or digits.'}),
+  fld('sub3','Tax registration (optional)',{k:'head'}),fld('ntax','National Tax Registration ID',{re:1,tip:1}),fld('ntaxC','Tax ID Issuing Country',{k:'sel',o:()=>COUNTRIES,r:()=>!!S.vals.ntax})]},
+ {t:'Business roles',s:'Foreign companies register for ACI (manifest) filing.',f:[fld('roles','Business Roles',{r:1,k:'multi',o:()=>FROLES,full:1})]},
+ adminSec()]}
+function adminSec(){return{t:'Admin user and attachments',s:'The first user of your company (activated after approval and payment), and the documents for your registration.',docs:1,f:[
+ fld('user','Username',{r:1,pat:/^[A-Za-z][A-Za-z0-9._]{3,29}$/,patMsg:'4–30 characters, starts with a letter; letters, digits, dot or underscore.'}),fld('uEmail','Email',{k:'email'}),fld('desig','Designation',{r:1,k:'sel',o:()=>DESIG}),
+ fld('fn','First Name',{r:1}),fld('ln','Last Name',{r:1}),
+ fld('idType','Identification Type',{r:1,k:'sel',o:()=>['Identity Card','Passport'],re:1}),fld('idNo','Document Number',{r:1,pat:IDPAT,patMsg:'5–30 letters, digits or hyphens.',ph:()=>S.vals.idType==='Passport'?'Enter passport number':'Enter identity card number'}),
+ fld('idIssue','Issue Date',{r:1,k:'date'}),fld('idExp','Expiry Date',{r:1,k:'date'}),fld('idC','Issuing Country',{k:'sel',o:()=>COUNTRIES,r:()=>S.vals.idType==='Passport'}),
+ fld('pwd','Password',{r:()=>!S.pwdKept,k:'pwd',hint:()=>S.pwdKept?'Leave empty to keep the password saved in the draft.':'8–20 characters with upper and lower case, a number and a special character; no spaces.'}),fld('pwd2','Repeat Password',{r:()=>!S.pwdKept||!!S.vals.pwd,k:'pwd'})]}}
+const secs=()=>S.type==='local'?sectionsLocal():sectionsForeign();
+const docs=()=>{if(S.type==='foreign')return S.vals.licNo?[['License copy',1],...FDOCS]:FDOCS;const d=lic()?.docs||[];return d.map(([n,m])=>[n,n==='Memorandum of association'&&S.vals.own==='Partnership'?1:m])};
+const val=f=>typeof f==='function'?f():f;
+
+/* ---- validation ---- */
+function fieldErr(f){
+ if(f.show&&!f.show())return'';
+ const v=S.vals[f.id];const empty=Array.isArray(v)?!v.length:!String(v??'').trim();
+ if(val(f.r)&&empty)return'This field is mandatory.';
+ if(empty)return'';
+ if(f.k==='email'&&!EMAIL.test(v))return'Enter a valid email address.';
+ if(f.cc&&!S.vals[f.id+'_cc'])return'Select the country code.';
+ if(f.otp&&!S.verified[f.id])return f.sms?'Verify this mobile number.':'Verify this email address.';
+ if(f.id==='grpCode'&&!GROUPS[String(v).toUpperCase()])return'No registered company was found with this registration code.';
+ if(f.pat&&!f.pat.test(v))return f.patMsg;
+ if(f.id==='pwd'&&!PWD.test(v))return'The password does not meet the policy.';
+ if(f.id==='pwd2'&&v!==S.vals.pwd)return'The passwords do not match.';
+ if(f.id==='licTo'&&S.vals.licFrom&&v<=S.vals.licFrom)return'Must be after the Valid From date.';
+ if(f.id==='licTo'&&v<new Date().toISOString().slice(0,10)&&S.type==='local')return'The license has expired.';
+ if(f.id==='idExp'&&S.vals.idIssue&&v<=S.vals.idIssue)return'Must be after the issue date.';
+ return'';}
+const PF=[['n','Name (English)'],['na','Name (Arabic)'],['it','ID Type'],['no','ID Number'],['ic','Issuing Country'],['d1','Issue Date'],['d2','Expiry Date'],['ph','Phone Number'],['em','Email']];
+function secMissing(sec){
+ let n=sec.f.filter(f=>f.k!=='head'&&fieldErr(f)).length;
+ if(sec.own&&S.vals.own!=='Group'){S.partners.forEach(p=>PF.forEach(([k])=>{if(!String(p[k]??'').trim())n++}));if(S.vals.own==='Partnership'&&S.partners.length<2)n++}
+ if(sec.docs)n+=docs().filter(([d,m])=>m&&!S.files[d]).length+S.extra.filter(x=>!x.t.trim()||!x.f).length;
+ return n;}
+const totalMissing=()=>secs().reduce((a,s)=>a+secMissing(s),0);
+
+/* ---- icons ---- */
+const IP={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',building:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',x:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',check:'<path d="m5 12 5 5 9-10"/>',clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',adduser:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 13 0M19 8v6M16 11h6"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+ home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5a3.5 3.5 0 0 1 7 0M15 10h3M15 13h3"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'};
+const ic=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${s?` style="${s}"`:''}>${IP[n]}</svg>`;
+const SICON={'Contact':'user','License':'building','Company':'building','Business address':'pin','Ownership':'users','Business roles':'brief','Tax':'receipt','Email':'mail','Admin':'lock','Attachments':'file'};
+const secIcon=t=>SICON[Object.keys(SICON).find(k=>t.startsWith(k))]||'file';
+const SSUB={'Admin user and':'First login and documents','Company and license':'License, address and tax','Contact':'Who customs contacts','License':'Trade license and authority','Company':'License and identifiers','Business address':'Company location','Ownership':'Owner, partners or group','Business roles':'Roles and activities','Tax':'TRN, if registered','Email':'Official communication','Admin':'First login of your company','Attachments':'Required documents'};
+const ssub=t=>SSUB[Object.keys(SSUB).find(k=>t.startsWith(k))]||'';
+
+/* ---- rendering helpers ---- */
+const sfoot=`<div class="sfoot"><select class="lang" aria-label="Language"><option>US&nbsp; English</option><option>AE&nbsp; العربية</option></select><div class="links"><a href="#">Terms</a><a href="#">Privacy Policy</a><a href="#login">Home</a></div><div class="copy">© 2026 Bayan ACI Platform</div></div>`;
+const side=(sub,extra='',title='Welcome!')=>`<aside><div class="logo">Bayan<span>ACI</span></div><div><div class="kick">Get started</div><h1>${title}</h1><p>${sub}</p></div>${extra}${sfoot}</aside>`;
+const acct=t=>`<div class="acct">${ic('building')}<div><small>Registration type</small><b>${t}</b></div></div>`;
+const lower=s=>s.split(' ').map(w=>/^[A-Z0-9&;]{2,}$/.test(w)?w:w.toLowerCase()).join(' ');
+const opts=(list,v,ph)=>`<option value="">${ph}</option>`+list.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+const tip=f=>f.tip&&TIPS[f.id]?`<span class="tip" tabindex="0" role="img" aria-label="${esc(TIPS[f.id])}" data-tip="${esc(TIPS[f.id])}">${ic('info','width:14px;height:14px')}</span>`:'';
+function control(f){
+ const v=S.vals[f.id]??'';const ro=S.verified[f.id]&&f.otp;const id='f_'+f.id;const dis=f.dis&&f.dis()?' disabled':'';
+ if(f.k==='sel')return`<select id="${id}" class="in${v?'':' ph'}" data-f="${f.id}"${f.re?' data-re':''}${dis}>${opts(f.o(),v,'Select '+lower(f.label))}</select>`;
+ if(f.k==='multi'){const l=f.o();return l.length?`<div class="chips" id="${id}" role="group" aria-label="${esc(f.label)}">${l.map(o=>`<label><input type="checkbox" data-m="${f.id}" value="${esc(o)}"${(S.vals[f.id]||[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`:`<div class="hint">${ic('info')}${val(f.empty)}</div>`}
+ const ph=esc(val(f.ph)||'Enter '+lower(f.label));
+ if(f.k==='area')return`<textarea id="${id}" class="in" data-f="${f.id}" placeholder="${ph}">${esc(v)}</textarea>`;
+ if(f.cc){const cc=S.vals[f.id+'_cc']||'';let c=`<div class="phn"><select aria-label="${esc(f.label)} country code" data-cc="${f.id}"${ro?' disabled':''}><option value="">Code</option>${CMASTER.map(([n,k,d])=>`<option value="${d}"${d===cc?' selected':''}>${k} ${d}</option>`).join('')}</select><input id="${id}" type="tel" data-f="${f.id}" value="${esc(v)}" placeholder="Enter ${lower(f.label).replace('contact person ','').replace('contact ','').replace('official ','')}"${ro?' readonly':''}></div>`;
+  if(f.otp)c=`<div class="vb">${c}${ro?`<button type="button" class="btn grey" data-chg="${f.id}">Change</button>`:`<button type="button" class="btn" data-otp="${f.id}">Verify</button>`}</div>`;return c}
+ const type=f.k==='date'?'date':f.k==='pwd'?'password':f.k==='email'?'email':'text';
+ let c=`<input id="${id}" class="in" type="${type}" data-f="${f.id}" value="${esc(v)}" placeholder="${ph}"${ro?' readonly':''}${f.re?' data-re':''}>`;
+ if(f.otp)c=`<div class="vb">${c}${ro?`<button type="button" class="btn grey" data-chg="${f.id}">Change</button>`:`<button type="button" class="btn" data-otp="${f.id}">Verify</button>`}</div>`;
+ return c;}
+function field(f){
+ if(f.show&&!f.show())return'';
+ if(f.k==='head')return`<div class="f full subh">${f.label}</div>`;
+ const e=S.showErr?fieldErr(f):'';const h=val(f.hint);
+ const below=e?`<span class="msg">${e}</span>`:f.otp&&S.verified[f.id]?`<span class="ok">${ic('check','width:14px;height:14px')}${f.sms?'Mobile':'Email'} verified</span>`:h?`<span class="hint">${ic('info')}${h}</span>`:'';
+ return`<div class="f${f.full?' full':''}${e?' err':''}" id="w_${f.id}"><label for="f_${f.id}">${f.label}${val(f.r)?'<span class="req">*</span>':''}${tip(f)}</label>${control(f)}${below}</div>`;}
+function partnersHtml(){
+ if(S.vals.own==='Group')return'';
+ const max=S.vals.own==='Sole Ownership'?1:20;
+ return S.partners.map((p,i)=>`<div class="pbox"><div class="row" style="justify-content:space-between"><b style="font-size:14px;color:var(--ink)">${S.vals.own==='Sole Ownership'?'Owner':'Partner '+(i+1)}</b>${S.partners.length>1?`<button type="button" class="cancel" data-rmp="${i}">${ic('x','width:16px;height:16px')}Remove</button>`:''}</div><div class="g2">${PF.map(([k,l0])=>{const who=S.vals.own==='Sole Ownership'?'Owner':'Partner '+(i+1);const l=k==='ph'||k==='em'?who+' '+l0:l0;const v=p[k]??'';const bad=S.showErr&&(!String(v).trim()||(k==='no'&&!IDPAT.test(v)));const t=k[0]==='d'?'date':'text';const pid=`p${i}${k}`;
+  const c=k==='it'?`<select id="${pid}" class="in${v?'':' ph'}" data-p="${i}" data-k="${k}">${opts(['Identity Card','Passport'],v,'Select ID type')}</select>`:k==='ic'?`<select id="${pid}" class="in${v?'':' ph'}" data-p="${i}" data-k="${k}">${opts(COUNTRIES,v,'Select issuing country')}</select>`:`<input id="${pid}" class="in" type="${t}" data-p="${i}" data-k="${k}" value="${esc(v)}" placeholder="${k==='na'?'أدخل الاسم بالعربية':'Enter '+lower(l)}"${k==='na'?' dir="rtl"':''}>`;
+  return`<div class="f${bad?' err':''}"><label for="${pid}">${l}<span class="req">*</span></label>${c}${bad?`<span class="msg">${String(v).trim()?'5–30 letters, digits or hyphens.':'This field is mandatory.'}</span>`:''}</div>`}).join('')}</div></div>`).join('')
+ +(S.partners.length<max?`<div><button type="button" class="btn" id="addP">${ic('adduser')}Add partner</button></div>`:'')
+ +(S.vals.own==='Partnership'&&S.partners.length<2?'<div class="msg" style="font-size:12px;color:var(--red)">A partnership needs at least two partners.</div>':'');}
+function docsHtml(){
+ const d=docs();const none=d.length?'':`<div class="hint">${ic('info')}Choose a license type to see the required documents.</div>`;
+ return `<div class="subh">Attachments</div>`+none+d.map(([n,m])=>{const up=S.files[n];const bad=S.showErr&&m&&!up;return`<div class="doc"${bad?' style="border-color:var(--red)"':''}><div class="dn"><span class="ic">${ic('file')}</span><div><b style="font-size:14px;color:var(--ink);font-weight:500">${esc(n)}${m?'<span class="req" style="margin-left:2px">*</span>':''}</b><div class="hint">${up?`<span style="color:var(--ok)">Uploaded: ${esc(up)}</span>`:'PDF, JPG or PNG · max 5 MB'}</div></div></div><div class="row">${up?`<button type="button" class="cancel" data-rmf="${esc(n)}">Remove</button>`:''}<label class="btn">${ic('up')}${up?'Replace':'Upload'}<input type="file" accept=".pdf,.jpg,.jpeg,.png" data-file="${esc(n)}" hidden></label></div></div>`}).join('')
+ +S.extra.map((x,i)=>{const bt=S.showErr&&!x.t.trim(),bf=S.showErr&&!x.f;return`<div class="doc"${bt||bf?' style="border-color:var(--red)"':''}><div class="dn" style="flex:1"><span class="ic">${ic('file')}</span><div style="flex:1"><input class="in" data-xt="${i}" maxlength="100" value="${esc(x.t)}" placeholder="Enter document name" aria-label="Additional document ${i+1} name" style="height:38px"><div class="hint">${x.f?`<span style="color:var(--ok)">Uploaded: ${esc(x.f)}</span>`:bt?'<span style="color:var(--red)">Enter the document name and upload the file.</span>':'Additional document · PDF, JPG or PNG · max 5 MB'}</div></div></div><div class="row"><button type="button" class="cancel" data-xrm="${i}">Remove</button><label class="btn">${ic('up')}${x.f?'Replace':'Upload'}<input type="file" accept=".pdf,.jpg,.jpeg,.png" data-xf="${i}" hidden></label></div></div>`}).join('')
+ +`<div><button type="button" class="btn" id="addX">${ic('plus')}Add Additional Document</button></div>`;}
+
+/* ---- views (registration, no login) ---- */
+function vLogin(){return`<div class="login"><div class="hero"><div class="logo">Bayan<span>ACI</span></div><h1><em>Compliant</em><br>Borderless Cargo Clearance.</h1><p>The most advanced Advance Cargo Information platform. WCO-compliant, secure, and designed for the future of international trade.</p>
+<div class="feat"><div><span class="ic">${ic('globe')}</span><b>Global Connectivity</b><span>Connect with customs worldwide</span></div><div><span class="ic">${ic('clip')}</span><b>WCO Compliant</b><span>Meet international standards</span></div><div><span class="ic">${ic('bulb')}</span><b>AI-Powered Risk Analysis</b><span>Intelligent cargo assessment</span></div></div></div>
+<form class="lcard" id="loginF"><select class="lsel" aria-label="Language"><option>US&nbsp; English</option><option>AE&nbsp; العربية</option></select>
+<h2>Welcome Back</h2><p class="sub">Sign in to access your ACI dashboard</p>
+<button type="button" class="ish" id="ishield">${ic('shield')}<span>Continue with iShield</span>${ic('arrow')}</button>
+<div class="or">or sign in with username</div>
+<label for="lu" style="font-size:13px">Username</label><input id="lu" class="in" placeholder="Enter your username" autocomplete="username" style="margin-top:-8px">
+<label for="lp" style="font-size:13px">Password</label><input id="lp" class="in" type="password" placeholder="Enter your password" autocomplete="current-password" style="margin-top:-8px">
+<p id="lmsg" class="msg" style="margin:-6px 0 0;font-size:12.5px;color:var(--red)"></p>
+<div class="row" style="justify-content:space-between"><a href="#forgot" style="font-weight:500;font-size:13px">Forgot password?</a><button class="btn dark">Sign in</button></div>
+<details class="demo"><summary>Prototype accounts</summary><table>${DEMO.map(([u,p,d])=>`<tr><td><button type="button" class="btn link" data-demo="${u}" data-pw="${p}">${u}</button></td><td>${d}</td></tr>`).join('')}</table><p class="hint" style="margin:6px 0 0">Any password works, except the temporary one shown. The email code is always ${OTP}.</p></details>
+<div class="or">Don't have an account?</div>
+<a href="#register" class="btn" style="min-height:44px;font-weight:500">Register New Company</a>
+<div class="row" style="justify-content:space-between;font-size:12.5px"><a href="#track">Track a registration request</a><button type="button" class="btn link" data-forgotid style="font-weight:500;font-size:12.5px">Forgot request ID?</button></div>
+<p class="legal">By signing in you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></p></form>
+<div class="lcopy">© 2026 Bayan ACI Platform. All rights reserved.</div></div>`}
+const signBand=`<div class="band">Already have an account? <a href="#login" style="font-weight:600">Sign In</a></div>`;
+function vSelect(){
+ const o=(n,v,t,d,on)=>`<label class="opt"><input type="radio" name="rt" value="${v}"${on?' checked':''}><span class="n">${n}</span><span><b>${t}</b><p>${d}</p></span></label>`;
+ return`<div class="shell">${side('Create your registration request and start managing your cargo information in just a few steps.')}<main class="panel">
+<div class="big"><span class="ic">${ic('adduser','width:22px;height:22px')}</span><div><h2>Registration Type Selection</h2><p>Please select how your company will be registered</p></div></div>
+<div class="note">${ic('info')}Business roles such as importer, freight forwarder, airline or shipping line are selected inside the registration form, based on your license.</div>
+<div style="display:flex;flex-direction:column;gap:12px">${o(1,'local','Local Company','Companies licensed in one of the local registration countries set by customs, registering to import, export or provide customs and logistics services.',1)}${o(2,'foreign','Foreign Company (ACI)','Companies licensed outside the local registration countries that submit Advance Cargo Information: airlines, shipping lines, their agents and freight forwarders.')}</div>
+<div class="note" style="background:#f8fafc;border-color:var(--sline);color:#4b5563">${ic('info')}Customs reviews your request. After approval you pay the registration fee and receive your registration code and admin login. You can save a draft and continue later with your Request ID.</div>
+<div class="row" style="justify-content:space-between;margin-top:auto"><a href="#service" class="cancel">${ic('x','width:16px;height:16px')}Cancel</a><button class="btn dark" id="goForm">Continue ${ic('arrow','width:16px;height:16px')}</button></div>${signBand}</main></div>`}
+function vForm(){
+ const ss=secs();const miss=ss.map(secMissing);const done=miss.filter(n=>!n).length;const cur=Math.max(0,miss.findIndex(n=>n));
+ const nav=`<nav class="steps" aria-label="Form sections">${ss.map((s,i)=>`<button type="button" data-jump="${i}" class="${miss[i]?(i===cur?'on':''):'dn'}"><i>${miss[i]?i+1:ic('check','width:16px;height:16px')}</i><span><b>${s.t.replace(' details','')}</b><small>${ssub(s.t)}</small></span></button>`).join('')}</nav>`;
+ const head=S.reqId?`<div class="info">${[['Request ID',S.reqId],['Request status',S.status],['Request date',S.date||today()],[S.respond?'Respond by':'Submit before',S.due||addDays(10)]].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`:`<div class="note">${ic('info')}Fill the sections in any order. Save as Draft keeps your work and emails you a Request ID; Submit is enabled when every mandatory field is complete.</div>`;
+ const banner=S.respond?`<div class="banner"><b>Customs asked for more information.</b><br>Officer remarks: ${esc(S.respond)}</div>`:'';
+ const body=ss.map((s,i)=>`<section class="sec" id="sec${i}"><div class="sh"><span class="ic">${ic(secIcon(s.t))}</span><div><h3>${s.t}</h3>${s.s?`<p>${s.s}</p>`:''}</div></div><div class="g2">${s.f.map(field).join('')}</div>${s.own?partnersHtml():''}${s.docs?docsHtml():''}</section>`).join('');
+ const m=totalMissing();
+ return`<div class="shell">${side('Create your registration request and start managing your cargo information in just a few steps.',acct(S.type==='local'?'Local Company':'Foreign Company (ACI)')+nav)}<main class="panel">
+<div class="bar"><span id="barF" style="width:${Math.round(done/ss.length*100)}%"></span></div>
+<div class="ph1"><small id="secCount">${done} of ${ss.length} sections complete</small><h2>${S.type==='local'?'Local Company Registration':'Foreign Company Registration (ACI)'}</h2><p>Company registration request</p></div>${head}${banner}${body}
+<div class="foot"><button type="button" class="cancel" id="cancel">${ic('x','width:16px;height:16px')}Cancel</button><span class="row" style="gap:12px"><span class="left" id="left">${m?`${m} item${m>1?'s':''} left · <button type="button" class="btn link" id="showMiss">Show me</button>`:'Ready to submit'}</span>${S.respond?'':'<button type="button" class="btn grey" id="draft">Save as Draft</button>'}<button type="button" class="btn dark" id="submit"${m?' disabled':''}>${S.respond?'Submit Response':'Submit'} ${ic('arrow','width:16px;height:16px')}</button></span></div></main></div>`}
+function vDone(){const r=reqs[S.reqId];return`<div class="shell">${side('Customs will review your request. We email the contact person whenever the status changes.','','Thank you!')}<main class="panel">
+<div class="big"><span class="ic" style="background:linear-gradient(135deg,#22c55e,#15803d)">${ic('check','width:24px;height:24px')}</span><div><h2>${S.respond?'Response submitted':'Request submitted'}</h2><p>Request ${esc(S.reqId)} is with customs</p></div></div>
+<div class="info">${[['Request ID',S.reqId],['Request status',r.status],['Submitted on',today()],['Sent to',S.vals.cEmail]].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
+<div class="note">${ic('info')}Keep your Request ID to track the request. Prototype: to see the next steps, track request 2026000098 (approved, pending payment).</div>
+<div class="row" style="margin-top:auto;justify-content:flex-end;gap:12px"><a class="btn grey" href="#service">Back to the service page</a><a class="btn dark" href="#track" data-pre="${esc(S.reqId)}">Track this request ${ic('arrow','width:16px;height:16px')}</a></div>${signBand}</main></div>`}
+let trackId='',trackRes=null,cap='';
+const capBox=c=>`<span aria-label="Security code" style="flex:0 0 120px;height:44px;border-radius:6px;background:repeating-linear-gradient(45deg,#e2e8f0 0 6px,#f1f5f9 6px 12px);display:grid;place-items:center;font-weight:700;letter-spacing:.3em;font-style:italic;color:#334155">${c}</span>`;
+function vTrack(){cap=Math.random().toString(36).slice(2,7).toUpperCase();
+ return`<div class="shell">${side('Enter the Request ID we emailed you to see its status, continue a draft, answer a customs question or pay the registration fee.','','Track request')}<main class="panel">
+<div class="big"><span class="ic">${ic('search','width:22px;height:22px')}</span><div><h2>Track a Registration Request</h2><p>No login needed</p></div></div>
+<form class="sec" id="trackF"><div class="sh"><span class="ic">${ic('search')}</span><div><h3>Request details</h3><p>Sample IDs: 2026000123, 2026000098, 2026000140, or one you saved</p></div></div><div class="g2"><div class="f"><label for="tid">Request ID<span class="req">*</span></label><input id="tid" class="in" inputmode="numeric" value="${esc(trackId)}" placeholder="Enter 10-digit request ID"></div>
+<div class="f"><label for="cap">Security check<span class="req">*</span></label><div class="vb">${capBox(cap)}<input id="cap" class="in" placeholder="Enter the code"></div></div></div>
+<div class="row" style="justify-content:space-between"><button type="button" class="btn link" data-forgotid>Forgot your request ID?</button><button class="btn dark">Track ${ic('arrow','width:16px;height:16px')}</button></div><div id="tmsg" class="msg" style="color:var(--red);font-size:13px"></div></form>
+<div id="tres">${trackRes?resHtml(trackRes):''}</div><div style="margin-top:auto"></div>${signBand}</main></div>`}
+const STC={'Draft':['#f1f5f9','#475569'],'Submitted (In Progress)':['#e0edfb','#0b5a8c'],'Additional Information Requested':['var(--warnbg)','var(--warn)'],'Response Received (In Progress)':['#e0edfb','#0b5a8c'],'Approved – Pending Payment':['#e0edfb','#0b5a8c'],'Registered':['var(--okbg)','#15803d']};
+function resHtml(id){const r=reqs[id];const [bg,fg]=STC[r.status]||['#f1f5f9','#475569'];
+ const lines=[['Registration type',r.type==='local'?'Local Company':'Foreign Company (ACI)']];
+ if(r.status==='Draft')lines.push(['Saved on',r.saved],['Submit before',r.due]);
+ if(r.submitted)lines.push(['Submitted on',r.submitted]);
+ if(r.status==='Additional Information Requested')lines.push(['Respond by',r.due]);
+ if(r.status==='Approved – Pending Payment')lines.push(['Approved on',r.approved],['Pay by',r.due],['Registration fee','As configured']);
+ if(r.status==='Registered')lines.push(['Registration code',r.code],['Admin login','Activated']);
+ let act='';
+ if(r.status==='Draft')act=`<button class="btn dark" data-open="${id}">Continue draft ${ic('arrow','width:16px;height:16px')}</button>`;
+ if(r.status==='Additional Information Requested')act=`<button class="btn dark" data-open="${id}">Open and respond ${ic('arrow','width:16px;height:16px')}</button>`;
+ if(r.status==='Approved – Pending Payment')act=`<button class="btn dark" data-pay="${id}">Pay now ${ic('arrow','width:16px;height:16px')}</button>`;
+ if(r.status==='Registered')act=`<a class="btn dark" href="#login">Sign in</a>`;
+ return`<section class="sec"><div class="row" style="justify-content:space-between"><div class="sh"><span class="ic">${ic('file')}</span><div><h3>${esc(r.company||'Company name not entered')}</h3><p>Request ${id}</p></div></div><span class="tag" style="background:${bg};color:${fg}">${esc(r.status)}</span></div>
+<div class="info" style="background:#fff">${lines.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>${r.remarks&&r.status==='Additional Information Requested'?`<div class="banner">Officer remarks: ${esc(r.remarks)}</div>`:''}<div class="row" style="justify-content:flex-end">${act}</div></section>`}
+
+/* ---- public landing page and service page (CR-49) ---- */
+const PSVCS=[['Company Registration','building','Register your company with customs to start submitting declarations and manifests.',1],['Declarations','file','Submit and follow customs declarations.',0],['Advance Cargo Information','globe','File manifests and advance cargo information.',0],['Payments','receipt','Pay customs charges and fees.',0]];
+const topbar=`<header class="tbar"><div class="logo" style="color:var(--blue)">Bayan<span>ACI</span></div><nav class="row" style="gap:18px"><a href="#landing">Home</a><a href="#service">Services</a><a href="#track">Track Request</a><a href="#login" class="btn dark">Sign In</a></nav></header>`;
+function vLanding(){return`<div class="pub">${topbar}<section class="phero"><h1><em>Compliant</em> borderless cargo clearance</h1><p>Customs services for importers, exporters, brokers, airlines, shipping lines and freight forwarders.</p></section>
+<section class="pbody"><h2>Services</h2><div class="stiles">${PSVCS.map(([n,i,d,on])=>on?`<a class="stile" href="#service"><span class="ic">${ic(i,'width:22px;height:22px')}</span><b>${n}</b><span>${d}</span><em>Start ${ic('arrow','width:14px;height:14px')}</em></a>`:`<div class="stile off"><span class="ic">${ic(i,'width:22px;height:22px')}</span><b>${n}</b><span>${d}</span><em>Sign in to use</em></div>`).join('')}</div>
+<p class="hint" style="margin-top:18px">Prototype: only Company Registration is built. Registered companies sign in to use the other services.</p></section><div class="lcopy" style="color:var(--mut)">© 2026 Bayan ACI Platform. All rights reserved.</div></div>`}
+function vService(){const st=[['Choose the registration type','Local Company or Foreign Company (ACI).'],['Fill in the form','Save a draft any time; we email you a Request ID.'],['Customs reviews your request','We email you if more information is needed.'],['Pay the registration fee','After approval, pay within the payment period.'],['Receive your registration code','Your admin user can then sign in.']];
+ return`<div class="pub">${topbar}<section class="pbody" style="max-width:1000px"><a href="#landing" class="cancel" style="display:inline-flex">${ic('arrow','width:16px;height:16px;transform:rotate(180deg)')}Back to services</a>
+<div class="big" style="margin-top:12px"><span class="ic">${ic('building','width:22px;height:22px')}</span><div><h2>Company Registration</h2><p>Register your company with customs</p></div></div>
+<div class="svc2"><div><section class="sec"><div class="sh"><span class="ic">${ic('info')}</span><div><h3>About this service</h3></div></div><p style="margin:0;font-size:14px;line-height:1.6">Companies register once with customs to import, export, provide customs and logistics services, or file Advance Cargo Information. Local companies are licensed in a local registration country set by customs (currently ${LOCALC.join(', ')}); all others register as Foreign Company (ACI).</p></section>
+<section class="sec"><div class="sh"><span class="ic">${ic('check')}</span><div><h3>How it works</h3></div></div><ol class="stepsl">${st.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol></section>
+<section class="sec"><div class="sh"><span class="ic">${ic('file')}</span><div><h3>What you need</h3></div></div><ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.8"><li>Your trade license and its details</li><li>Owner or partner identity card or passport copies</li><li>Access to the contact email and the official email and mobile, to verify them</li><li>The documents listed for your license type</li></ul></section></div>
+<aside class="sec" style="align-self:start"><div class="sh"><span class="ic">${ic('arrow')}</span><div><h3>Start or follow a request</h3></div></div>
+<a class="btn dark" href="#register" style="min-height:48px">${ic('adduser')}New Request</a><a class="btn" href="#track" style="min-height:48px">${ic('search')}Track Request</a>
+<div class="kvs"><div><span>Fee</span><b>As set by customs (AED)</b></div><div><span>Review time</span><b>As set by customs</b></div><div><span>Draft kept for</span><b>As set by customs</b></div></div>
+<p class="hint" style="margin:0">Already registered? <a href="#login"><b>Sign in</b></a></p></aside></div></section></div>`}
+
+/* ================= COMPANY PORTAL (after login) — sessions 1 and 2 ================= */
+const f2=n=>String(n).padStart(2,'0');
+const D0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const Dd=n=>{const d=D0();d.setDate(d.getDate()+n);return d};
+const fD=d=>d?`${f2(d.getDate())}/${f2(d.getMonth()+1)}/${d.getFullYear()}`:'—';
+const fDT=d=>d?`${fD(d)} ${f2(d.getHours())}:${f2(d.getMinutes())}`:'—';
+const isoD=d=>`${d.getFullYear()}-${f2(d.getMonth()+1)}-${f2(d.getDate())}`;
+const pD=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+let reqSeq=2026000301;const newId=()=>String(reqSeq++);
+const qv=id=>(document.getElementById(id)?.value??'').trim();
+const qfiles=id=>[...(document.getElementById(id)?.files||[])].map(f=>f.name);
+function qErr(id,m){const e=document.getElementById(id);if(!e)return;const f=e.closest('.f');if(!f)return;f.classList.add('err');let s=f.querySelector('.msg');if(!s){s=document.createElement('span');s.className='msg';f.appendChild(s)}s.textContent=m}
+const qClr=()=>document.querySelectorAll('.f.err').forEach(f=>{f.classList.remove('err');f.querySelector('.msg')?.remove()});
+function qConfirm(title,text,yes){dialog(`<h3>${title}</h3><p style="font-size:14px">${text}</p><div class="row" style="justify-content:flex-end"><button class="btn grey" data-close>No</button><button class="btn dark" data-ok>Yes</button></div>`,d=>{d.close();yes()})}
+const NAMERX=/^[A-Za-z؀-ۿ' -]{1,50}$/;
+const EIDRX=/^784-\d{4}-\d{7}-\d$/,PASSRX=/^[A-Za-z0-9]{6,20}$/;
+
+/* ---- service catalog (CR-47) and sample fees ---- */
+const SVCS=[
+ {k:'renew',n:'Renew Registration',acts:['New','View'],susp:1,hold:0},
+ {k:'amend',n:'Amend Client Profile',acts:['New','View'],susp:0,hold:0},
+ {k:'card',n:'Representative Card',acts:['New','Amend','Cancel','View'],susp:0,hold:0},
+ {k:'pay',n:'Pay Charges',acts:['New','View'],susp:1,hold:1},
+ {k:'users',n:'Manage Users',acts:['New','Amend','View'],susp:1,hold:1},
+ {k:'assoc',n:'Manage Associations',acts:['New','Amend','View'],susp:0,hold:0},
+ {k:'contact',n:'Verify Contact Details',acts:['New','View'],susp:1,hold:1}];
+const FEE={renew:[300,150],fine:[200,200],card:[100,0],print:[50,50],courier:[30,30]};
+const fee=(k,co)=>FEE[k][co.aeo?1:0];
+const DECL=['Import','Export','Transit','Re-export','Temporary admission'];
+const ACIF=['Sea Manifest','Air Manifest','All'];
+const BROKERS=[{code:'AE-102790',n:'Swift Customs Clearing LLC'},{code:'AE-103455',n:'Al Bahar Customs Brokerage LLC'},{code:'AE-101877',n:'Gateway Clearing Services LLC'},{code:'AE-105330',n:'Prime Link Customs Brokers LLC'}];
+const FOREIGNS=[{code:'FR-200417',n:'Hanse Air Logistics GmbH'},{code:'FR-200522',n:'Anatolia Air Cargo A.S.'},{code:'FR-200610',n:'Baltic Lines Shipping OU'},{code:'FR-200733',n:'Northsea Freight BV'}];
+const OPENST=['Submitted (In Progress)','Additional Information Requested','Response Received (In Progress)'];
+const RTYPES=['New Registration','Renewal','Amendment','Representative Card – New','Representative Card – Renewal','Representative Card – Amendment','Representative Card – Cancellation'];
+const RSTAT=['Submitted (In Progress)','Additional Information Requested','Response Received (In Progress)','Approved','Rejected'];
+
+/* ---- profile fields with their amendment rule (CR-48): 0 read-only, 1 no approval, 2 approval ---- */
+const PFL=[['Contact person details','cName','Contact Person Name',1],['Contact person details','cEmail','Contact Person Email',1,'email'],['Contact person details','cDesig','Contact Person Designation',1],['Contact person details','cMob','Contact Person Mobile',1],
+ ['License details','company','Company Name',2],['License details','licCountry','License Country',0],['License details','licType','License Type',0],['License details','licAuth','License Authority',2],['License details','licNo','License Number',2],['License details','licIssue','License Issue Date',2,'date'],['License details','licFrom','License Valid From',2,'date'],['License details','licTo','License Valid To',2,'date'],
+ ['Business address','addr','Business Address',1],['Business address','city','City',1],['Business address','postal','Postal Code',1],['Business address','web','Website',1],
+ ['Ownership details','own','Ownership Type',2],['Ownership details','owners','Owners / Partners',2],
+ ['Business roles and activities','roles','Business Roles',2],['Business roles and activities','acts','Business Activities',2],
+ ['Tax registration details','trn','Tax Registration Number',2],
+ ['Email addresses for official communication','em1','Email Address 1',1,'email'],['Email addresses for official communication','em2','Email Address 2',1,'email'],['Email addresses for official communication','omob','Mobile Number',1]];
+const PFF=[['Contact person details','cName','Contact Person Name',1],['Contact person details','cEmail','Contact Person Email',1,'email'],['Contact person details','cDesig','Contact Person Designation',1],['Contact person details','cMob','Contact Person Mobile',1],
+ ['Company and license details','company','Company Name',2],['Company and license details','country','Country',0],['Company and license details','licNo','License Number',2],['Company and license details','eori','EU EORI Number',2],['Company and license details','wco','WCO TIN Number',2],['Company and license details','duns','D&B DUNS Number',2],
+ ['Tax registration details','ntax','National Tax Registration ID',2],['Business roles','roles','Business Roles',2],
+ ['Email addresses for official communication','em1','Email Address 1',1,'email'],['Email addresses for official communication','em2','Email Address 2',1,'email'],['Email addresses for official communication','omob','Mobile Number',1]];
+
+/* ---- sample companies, users, requests, cards and associations ---- */
+const ALLP={renew:['New','View'],amend:['New','View'],card:['New','Amend','Cancel','View'],pay:['New','View'],users:['New','Amend','View'],assoc:['New','Amend','View'],contact:['New','View']};
+const stdRoles=()=>[{n:'Company Admin',sys:1,p:ALLP},{n:'Operations',p:{card:['New','Amend','Cancel','View'],amend:['View'],assoc:['View']}},{n:'Finance',p:{renew:['New','View'],pay:['New','View']}}];
+const usr=(u,fn,ln,email,des,roles,o={})=>({u,fn,ln,email,des,idType:'Identity Card',idNo:'784-1988-'+String(1000000+u.length*7919).slice(0,7)+'-1',iss:Dd(-700),exp:Dd(700),idC:'',roles,st:'Active',created:Dd(-380),last:new Date(Date.now()-36e5*20),must:false,temp:'',...o});
+const COS={
+ 'AE-104512':{code:'AE-104512',n:'Al Fattan General Trading LLC',type:'local',st:'Active',aeo:false,lt:'Commercial License',lic:{no:'1045872',iss:Dd(-290),from:Dd(-290),to:Dd(75)},validated:Dd(-372),
+  prof:{cName:'Omar Saeed',cEmail:'ops@alfattantrading.ae',cDesig:'Operations Manager',cMob:'+971 50 123 4567',company:'Al Fattan General Trading LLC',licCountry:'United Arab Emirates',licType:'Commercial License',licAuth:'Dubai Department of Economy and Tourism',licNo:'1045872',licIssue:isoD(Dd(-290)),licFrom:isoD(Dd(-290)),licTo:isoD(Dd(75)),addr:'Office 1203, Al Fattan Tower, Al Garhoud',city:'Dubai',postal:'',web:'www.alfattantrading.ae',own:'Sole Ownership',owners:'Omar Saeed (784-1985-1234567-1)',roles:'Importer (Commercial), Freight Forwarder',acts:'General trading',trn:'100234567800003',em1:'customs@alfattantrading.ae',em2:'',omob:'+971 50 123 4567'},
+  roles:stdRoles(),
+  users:[usr('omar.saeed','Omar','Saeed','omar@alfattantrading.ae','Owner',['Company Admin']),usr('layla.h','Layla','Hassan','layla@alfattantrading.ae','Operations Manager',['Operations'],{must:true,temp:'Tmp@48271k',last:null,created:Dd(-1)}),usr('khalid.f','Khalid','Farouk','khalid@alfattantrading.ae','Customs Officer',['Finance']),usr('old.user','Sami','Nasser','sami@alfattantrading.ae','Other',['Operations'],{st:'Inactive'})],
+  cards:[{no:'RC-2025-00388',fn:'Ravi',sn:'Kumar',ln:'Menon',nat:'India',idType:'Identity Card',idNo:'784-1990-4455667-2',iss:Dd(-600),exp:Dd(500),mob:'+971 55 667 1122',email:'ravi@alfattantrading.ae',des:'Customs Officer',ct:'Digital and Physical',from:Dd(-345),to:Dd(20),st:'Active',pend:'2026000276'},
+   {no:'RC-2025-00412',fn:'Mohammed',sn:'Irfan',ln:'Sheikh',nat:'Pakistan',idType:'Identity Card',idNo:'784-1988-7654321-0',iss:Dd(-400),exp:Dd(540),mob:'+971 55 214 7788',email:'irfan@alfattantrading.ae',des:'Operations Manager',ct:'Digital',from:Dd(-65),to:Dd(300),st:'Active'},
+   {no:'RC-2024-00197',fn:'Ahmed',sn:'Fathi',ln:'Mostafa',nat:'Egypt',idType:'Passport',idNo:'A12345678',iss:Dd(-900),exp:Dd(900),mob:'+971 52 330 4411',email:'ahmed.f@alfattantrading.ae',des:'Other',ct:'Digital',from:Dd(-380),to:Dd(-15),st:'Active'}],
+  aset:{broker:'Specific Brokers Allowed',aci:'Specific Companies Allowed'},
+  assoc:[{kind:'broker',code:'AE-102790',n:'Swift Customs Clearing LLC',st:'Active',from:Dd(-100),to:Dd(265),decl:'All',types:[],file:'swift-authorization.pdf'},{kind:'broker',code:'AE-103455',n:'Al Bahar Customs Brokerage LLC',st:'Inactive',from:Dd(-200),to:Dd(165),decl:'Specific',types:['Import']},{kind:'broker',code:'AE-101877',n:'Gateway Clearing Services LLC',st:'Active',from:Dd(-400),to:Dd(-35),decl:'All',types:[]},{kind:'aci',code:'FR-200417',n:'Hanse Air Logistics GmbH',st:'Active',from:Dd(-50),to:Dd(315),aci:'Air Manifest'}],
+  reqs:[{id:'2026000290',type:'Representative Card – New',sub:new Date(Date.now()-36e5*30),st:'Submitted (In Progress)',by:'Swift Customs Clearing LLC (broker)',broker:1,det:[['Representative','Faisal Al Amiri'],['Card type','Digital']]},
+   {id:'2026000276',type:'Representative Card – Renewal',sub:Dd(-4),st:'Additional Information Requested',by:'layla.h',due:Dd(1),rm:'The photo background is not plain. Please upload a new photo with a white background.',det:[['Card','RC-2025-00388'],['Representative','Ravi Kumar Menon'],['Card type','Digital and Physical']]},
+   {id:'2026000231',type:'Amendment',sub:Dd(-60),st:'Approved',by:'omar.saeed',det:[['Change','Business Activities: General trading']]},
+   {id:'2025000188',type:'Representative Card – New',sub:Dd(-350),st:'Approved',by:'omar.saeed',det:[['Representative','Ravi Kumar Menon']]},
+   {id:'2025000871',type:'New Registration',sub:Dd(-385),st:'Approved',by:'omar.saeed',det:[['Registration code','AE-104512']]}],hist:[]},
+ 'AE-104233':{code:'AE-104233',n:'Al Noor Logistics LLC',type:'local',st:'Suspended',reason:'License not renewed',aeo:false,lt:'Commercial License',lic:{no:'1019907',iss:Dd(-400),from:Dd(-400),to:Dd(-35)},validated:Dd(-40),
+  prof:{cName:'Hamdan Khalfan',cEmail:'hamdan@alnoorlogistics.ae',cDesig:'General Manager',cMob:'+971 50 765 4321',company:'Al Noor Logistics LLC',licCountry:'United Arab Emirates',licType:'Commercial License',licAuth:'Sharjah Economic Development Department',licNo:'1019907',licIssue:isoD(Dd(-400)),licFrom:isoD(Dd(-400)),licTo:isoD(Dd(-35)),addr:'Warehouse 7, Industrial Area 13',city:'Sharjah',postal:'',web:'',own:'Sole Ownership',owners:'Hamdan Khalfan',roles:'Freight Forwarder, Shipping Agent',acts:'Sea freight services',trn:'',em1:'customs@alnoorlogistics.ae',em2:'',omob:''},
+  roles:stdRoles(),users:[usr('noor.admin','Hamdan','Khalfan','hamdan@alnoorlogistics.ae','General Manager',['Company Admin'])],cards:[],aset:{broker:'Self Submission (No Broker Allowed)',aci:'Self Submission (No Company Allowed)'},assoc:[],
+  reqs:[{id:'2025000533',type:'New Registration',sub:Dd(-410),st:'Approved',by:'noor.admin',det:[]}],hist:[]},
+ 'AE-103310':{code:'AE-103310',n:'Hatta Building Materials LLC',type:'local',st:'On Hold',reason:'Outstanding payment',aeo:false,lt:'Commercial License',lic:{no:'1050211',iss:Dd(-30),from:Dd(-30),to:Dd(335)},validated:Dd(-90),
+  prof:{cName:'Juma Al Kaabi',cEmail:'juma@hattabm.ae',cDesig:'Owner',cMob:'+971 50 990 1122',company:'Hatta Building Materials LLC',licCountry:'United Arab Emirates',licType:'Commercial License',licAuth:'Dubai Department of Economy and Tourism',licNo:'1050211',licIssue:isoD(Dd(-30)),licFrom:isoD(Dd(-30)),licTo:isoD(Dd(335)),addr:'Warehouse 12, Al Quoz 3',city:'Dubai',postal:'',web:'',own:'Sole Ownership',owners:'Juma Al Kaabi',roles:'Importer (Commercial)',acts:'Building materials',trn:'',em1:'customs@hattabm.ae',em2:'',omob:''},
+  roles:stdRoles(),users:[usr('hatta.admin','Juma','Al Kaabi','juma@hattabm.ae','Owner',['Company Admin'])],cards:[],aset:{broker:'Open to All Brokers',aci:'Self Submission (No Company Allowed)'},assoc:[],reqs:[],hist:[]},
+ 'FR-200733':{code:'FR-200733',n:'Northsea Freight BV',type:'foreign',st:'Active',aeo:false,lic:{no:'',iss:null,to:null},validated:Dd(-20),
+  prof:{cName:'Anna de Vries',cEmail:'anna@northseafreight.example',cDesig:'Customs Manager',cMob:'+31 6 1234 5678',company:'Northsea Freight BV',country:'Netherlands',licNo:'',eori:'NL812345678',wco:'',duns:'481234567',ntax:'NL812345678B01',roles:'Freight Forwarder',em1:'customs@northseafreight.example',em2:'',omob:''},
+  roles:stdRoles(),users:[usr('northsea.admin','Anna','de Vries','anna@northseafreight.example','General Manager',['Company Admin'],{idType:'Passport',idNo:'NX1234567',idC:'Netherlands'})],cards:[],aset:{},assoc:[],reqs:[{id:'2026000140',type:'New Registration',sub:Dd(-30),st:'Approved',by:'northsea.admin',det:[]}],hist:[]}};
+const DEMO=[['omar.saeed','','Company admin · Active company'],['layla.h','Tmp@48271k','New user · first login'],['khalid.f','','Finance role only'],['noor.admin','','Suspended company'],['hatta.admin','','Company on hold'],['northsea.admin','','Foreign company'],['old.user','','Inactive user']];
+function findUser(u){for(const co of Object.values(COS)){const x=co.users.find(y=>y.u.toLowerCase()===u.toLowerCase());if(x)return{co,user:x}}return null}
+
+/* ---- session, permissions, status gates ---- */
+let SES=null,PG='home';
+const isAdmin=()=>SES.user.roles.includes('Company Admin');
+function can(k,a='View'){if(isAdmin())return true;return SES.user.roles.some(rn=>{const r=SES.co.roles.find(x=>x.n===rn);const p=r&&r.p[k];return p&&(a==='View'?p.length>0:p.includes(a))})}
+const MENU=[['home','Home','home',''],['requests','My Service Requests','inbox',''],['renew','Renew Registration','refresh','renew'],['profile','Update Profile','edit','amend'],['cards','Representative Cards','card','card'],['assoc','Business Associations','link','assoc'],['users','Manage Users','users','users'],['roles','Manage Roles','key','roles'],['verify','Verify Contact Details','mail','contact']];
+const DESC={requests:'Follow every request your company submitted',renew:'Renew with your new trade license',profile:'Keep your company details up to date',cards:'Request, renew, amend or cancel cards',assoc:'Allow brokers and foreign companies to file for you',users:'Add users and give them roles',roles:'Choose what each role can do',verify:'Confirm your official emails and mobile'};
+function canSee(m){if(m[0]==='roles')return isAdmin();if(!m[3])return true;return can(m[3])}
+function blockMsg(k){const co=SES.co;if(!k||k==='roles')return'';
+ if(co.type==='foreign'&&k==='renew')return'Renewal is not required for foreign company registrations.';
+ if(co.type==='foreign'&&k==='assoc')return'This service is available to local companies only.';
+ const s=SVCS.find(x=>x.k===k);if(!s)return'';
+ if(co.st==='Suspended'&&!s.susp)return'Your customs registration is suspended because your license was not renewed. Please renew your registration to use this service.';
+ if(co.st==='On Hold'&&!s.hold)return`Your customs registration is on hold. Reason: ${co.reason}. Please contact customs.`;
+ return''}
+const revalDue=()=>(D0()-SES.co.validated)/864e5>365;
+const PCLS={'Active':'p-ok','Suspended':'p-amb','On Hold':'p-red','Inactive':'','Expired':'p-red','Cancelled':'','Submitted (In Progress)':'p-blue','Additional Information Requested':'p-amb','Response Received (In Progress)':'p-blue','Approved':'p-ok','Rejected':'p-red','Request in progress':'p-blue'};
+const pill=s=>`<span class="pill ${PCLS[s]||''}">${esc(s)}</span>`;
+const tbl=(hd,rows,empty='No records found.')=>`<div class="tw"><table><thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${hd.length}" class="empty">${empty}</td></tr>`}</tbody></table></div>`;
+const pHead=(icn,title,sub,right='')=>`<div class="row" style="justify-content:space-between;align-items:center"><div class="big"><span class="ic">${ic(icn,'width:22px;height:22px')}</span><div><h2>${title}</h2><p>${sub}</p></div></div><div class="row">${right}</div></div>`;
+const secH=(icn,t,s='')=>`<div class="sh"><span class="ic">${ic(icn)}</span><div><h3>${t}</h3>${s?`<p>${s}</p>`:''}</div></div>`;
+const qf=(label,ctl,req,hint,full)=>`<div class="f${full?' full':''}"><label>${label}${req?'<span class="req">*</span>':''}</label>${ctl}${hint?`<span class="hint">${ic('info')}${hint}</span>`:''}</div>`;
+const qsel=(id,list,v,ph,extra='')=>`<select id="${id}" class="in${v?'':' ph'}"${extra}>${ph!==null?`<option value="">${ph}</option>`:''}${list.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+const stop=m=>`<div class="banner" style="display:flex;gap:10px;align-items:flex-start">${ic('lock')}<span>${esc(m)}</span></div>`;
+const kv=list=>`<div class="info" style="background:#fff">${list.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+
+function pAside(cur){const co=SES.co,u=SES.user;
+ return`<aside class="pside"><div class="logo">Bayan<span>ACI</span></div>
+<div class="who"><span class="av">${ic('building')}</span><div><b>${esc(co.n)}</b><small>${co.code} ${pill(co.st)}${co.aeo?'<span class="pill p-amb">AEO</span>':''}</small></div></div>
+<nav class="menu" aria-label="Services">${MENU.filter(canSee).map(m=>{const b=blockMsg(m[3]);return`<a href="#${m[0]}" class="${cur===m[0]?'on':''}">${ic(m[2])}${m[1]}${b?`<span class="lk" title="Not available">${ic('lock','width:14px;height:14px')}</span>`:''}</a>`}).join('')}</nav>
+<div class="sfoot"><div class="who"><span class="av">${esc(u.fn[0]+u.ln[0])}</span><div><b>${esc(u.fn+' '+u.ln)}</b><small>${esc(u.roles.join(', '))}</small></div></div><button class="lout" data-pa="logout">${ic('out','width:16px;height:16px')}Log out</button><div class="copy">© 2026 Bayan ACI Platform</div></div></aside>`}
+function banners(h){const co=SES.co;let s='';
+ if(co.st==='Suspended')s+=`<div class="banner"><b>Your customs registration is suspended.</b> Your trade license expired on ${fD(co.lic.to)}. Renew your registration to use customs services again; a late renewal fine applies.${can('renew')&&h!=='renew'?' <a href="#renew"><b>Renew now</b></a>':''}</div>`;
+ if(co.st==='On Hold')s+=`<div class="banner" style="background:#ffe4e6;border-color:#fecdd3;color:#9f1239"><b>Your customs registration is on hold.</b> Reason: ${esc(co.reason)}. You can still view your requests and pay outstanding charges. Please contact customs.</div>`;
+ if(revalDue()&&h!=='verify'&&can('contact'))s+=`<div class="note" style="background:var(--warnbg);border-color:#fde68a;color:var(--warn)">${ic('mail')}<span>Please confirm your official contact details. They were last confirmed on ${fD(co.validated)}. <a href="#verify"><b>Verify now</b></a></span></div>`;
+ return s}
+const PVIEWS={};
+function portal(h){const co=SES.co;
+ const key=h==='amend'?'profile':h==='card'?'cards':h;const m=MENU.find(x=>x[0]===key);
+ let body;if(!m||!canSee(m))body=stop('You do not have permission to use this service.');else{const b=blockMsg(m[3]);body=b?pHead(m[2],m[1],'')+stop(b):PVIEWS[h]()}
+ return`<div class="shell">${pAside(key)}<main class="panel">${banners(h)}${body}</main></div>`}
+function qRender(){const y=scrollY;$('#app').innerHTML=portal(PG);scrollTo(0,y)}
+
+/* ---- login, first login, forgot password ---- */
+function doLogin(u,p){const m=$('#lmsg');if(!u||!p){m.textContent=!u?'Please enter your username.':'Please enter your password.';return}
+ const f=findUser(u);if(!f){m.textContent='The username or password is incorrect.';return}
+ if(f.user.st==='Inactive'){m.textContent='Your account is inactive. Please contact your company administrator.';return}
+ if(f.user.must&&p!==f.user.temp){m.textContent='The username or password is incorrect.';return}
+ SES={co:f.co,user:f.user};if(f.user.must){location.hash='changepwd';return}
+ f.user.last=new Date();location.hash='home';toast(`Welcome, ${f.user.fn}.`)}
+function vChangePwd(){const u=SES.user;return`<div class="shell">${side('For your security, set your own password before you continue.','','First login')}<main class="panel">
+${pHead('lock','Change Password','This is your first login. Please set a new password to continue.')}
+<form class="sec" id="cpF"><div class="g2">${qf('Username',`<input class="in" readonly value="${esc(u.u)}">`)}${qf('Current Password',`<input id="cp0" type="password" class="in" placeholder="Enter the temporary password">`,1,'The temporary password from your login details email.')}
+${qf('New Password',`<input id="cp1" type="password" class="in" placeholder="Enter new password">`,1)}${qf('Repeat New Password',`<input id="cp2" type="password" class="in" placeholder="Repeat new password">`,1)}</div>
+<ul id="cpRules" class="rules">${[['len','8–20 characters, no spaces'],['up','An uppercase and a lowercase letter'],['num','A number and a special character'],['usr','Does not contain your username']].map(([k,t])=>`<li data-r="${k}">${ic('check','width:14px;height:14px')}${t}</li>`).join('')}</ul>
+<div class="row" style="justify-content:space-between"><button type="button" class="btn link" data-pa="logout">Logout</button><button class="btn dark" id="cpGo" disabled>Change Password</button></div></form></main></div>`}
+function cpRules(){const p=$('#cp1')?.value||'',u=SES.user.u.toLowerCase();const r={len:/^\S{8,20}$/.test(p),up:/[a-z]/.test(p)&&/[A-Z]/.test(p),num:/\d/.test(p)&&/[^\w\s]/.test(p),usr:!!p&&!p.toLowerCase().includes(u)};
+ document.querySelectorAll('#cpRules li').forEach(li=>li.classList.toggle('ok',r[li.dataset.r]));const b=$('#cpGo');if(b)b.disabled=!(qv('cp0')&&qv('cp1')&&qv('cp2'));return Object.values(r).every(Boolean)}
+function doChangePwd(){qClr();const u=SES.user;let bad=0;
+ if(qv('cp0')!==u.temp){qErr('cp0','The current password is incorrect.');bad=1}
+ if(!cpRules()){qErr('cp1','Password does not meet the password rules.');bad=1}else if(qv('cp1')===u.temp){qErr('cp1','The new password must be different from the temporary password.');bad=1}
+ if(qv('cp2')!==qv('cp1')){qErr('cp2','Passwords do not match.');bad=1}if(bad)return;
+ u.must=false;u.temp='';u.last=new Date();toast('Your password has been changed successfully.');location.hash='home'}
+let fcap='';
+function vForgot(){fcap=Math.random().toString(36).slice(2,7).toUpperCase();return`<div class="shell">${side('We send a link to the email of your account so you can set a new password.','','Forgot password')}<main class="panel">
+${pHead('lock','Forgot Password','Enter your username to receive a password reset link.')}
+<form class="sec" id="fpF"><div class="g2">${qf('Username',`<input id="fp_u" class="in" maxlength="30" placeholder="Enter your username">`,1)}<div class="f"><label for="fp_c">Security check<span class="req">*</span></label><div class="vb">${capBox(fcap)}<input id="fp_c" class="in" placeholder="Enter the code"></div></div></div>
+<div id="fpMsg"></div><div class="row" style="justify-content:space-between"><a href="#login" class="cancel">${ic('x','width:16px;height:16px')}Back to sign in</a><button class="btn dark">Send Link</button></div></form>${signBand}</main></div>`}
+function vReset(){return`<div class="shell">${side('Choose a new password for your account.','','Reset password')}<main class="panel">
+${pHead('lock','Reset Password','The link works once and expires after the configured number of minutes.')}
+<form class="sec" id="rpF"><div class="g2">${qf('New Password',`<input id="rp1" type="password" class="in" placeholder="Enter new password">`,1,'8–20 characters with upper and lower case, a number and a special character; no spaces.')}${qf('Repeat New Password',`<input id="rp2" type="password" class="in" placeholder="Repeat new password">`,1)}</div>
+<div class="row" style="justify-content:flex-end"><button class="btn dark">Reset Password</button></div></form></main></div>`}
+
+/* ---- home ---- */
+PVIEWS.home=()=>{const co=SES.co,u=SES.user;const recent=[...co.reqs].sort((a,b)=>b.sub-a.sub).slice(0,4);
+ const tiles=MENU.slice(1).filter(canSee).map(m=>{const b=blockMsg(m[3]);return`<a class="tile${b?' off':''}" href="#${m[0]}"><span class="ic">${ic(m[2])}</span><b>${m[1]}</b><span>${b?'Not available for your registration now':DESC[m[0]]}</span></a>`}).join('');
+ return pHead('home',`Welcome, ${esc(u.fn)}`,`${esc(co.n)} · ${co.type==='local'?'Local Company':'Foreign Company (ACI)'}`)+
+ kv([['Registration Code',co.code],['Registration Status',pill(co.st)],...(co.type==='local'?[['License Number',co.lic.no],['License Valid To',`<span style="${co.lic.to<D0()?'color:var(--red)':''}">${fD(co.lic.to)}</span>`]]:[]),['AEO',co.aeo?'Yes':'No'],['Contact details confirmed',fD(co.validated)]])+
+ `<div class="tiles">${tiles}</div><h3 style="font-size:16px;color:var(--blue)">Latest requests</h3>`+reqTable(recent)}
+
+/* ---- my service requests (CR-29) ---- */
+let RF={};
+const reqTable=rows=>tbl(['Request ID','Request Type','Submitted','Request Status','Submitted By'],rows.map(r=>[`<button class="btn link" data-pa="openReq" data-id="${r.id}">${r.id}</button>`,esc(r.type),fD(r.sub),pill(r.st),esc(r.by)+(r.broker?' <span class="pill">Read-only</span>':'')]),'No requests match your search.');
+PVIEWS.requests=()=>{let rows=[...SES.co.reqs].sort((a,b)=>b.sub-a.sub);const f=RF;
+ if(f.t)rows=rows.filter(r=>r.type===f.t);if(f.s)rows=rows.filter(r=>r.st===f.s);if(f.fr)rows=rows.filter(r=>r.sub>=pD(f.fr));if(f.to)rows=rows.filter(r=>r.sub<new Date(pD(f.to).getTime()+864e5));
+ return pHead('inbox','My Service Requests','All requests of your company, newest first. Requests submitted by your brokers are read-only.')+
+ `<form class="sec" id="rqF"><div class="g4">${qf('Request Type',qsel('rq_t',RTYPES,f.t,'All'))}${qf('Request Status',qsel('rq_s',RSTAT,f.s,'All'))}${qf('Submitted From',`<input type="date" id="rq_fr" class="in" value="${f.fr||''}">`)}${qf('Submitted To',`<input type="date" id="rq_to" class="in" value="${f.to||''}">`)}</div><div class="row" style="justify-content:flex-end"><button type="button" class="btn grey" data-pa="rqClear">Clear</button><button class="btn dark">${ic('search','width:16px;height:16px')}Search</button></div></form>`+reqTable(rows)};
+function openSvcReq(id){const r=SES.co.reqs.find(x=>x.id===id);const resp=r.st==='Additional Information Requested'&&!r.broker;
+ dialog(`<h3>${esc(r.type)} ${r.id}</h3>${kv([['Request Status',pill(r.st)],['Submitted',fDT(r.sub)],['Submitted By',esc(r.by)],...(r.paid?[['Paid (AED)',r.paid.toFixed(2)]]:[]),...r.det.map(([a,b])=>[a,esc(b)])])}
+ ${r.rm?`<div class="banner" style="margin-top:12px"><b>Customs asked for more information</b> (respond by ${fD(r.due)}):<br>${esc(r.rm)}</div>`:''}
+ ${resp?`<div class="f" style="margin-top:12px"><label for="rs_m">Your response<span class="req">*</span></label><textarea id="rs_m" class="in" maxlength="1000" placeholder="Explain what you changed"></textarea></div><div class="f" style="margin-top:10px"><label for="rs_f">Documents</label><input type="file" id="rs_f" class="in" multiple style="padding-top:9px"></div>`:''}
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn grey" data-close>Close</button>${resp?'<button class="btn dark" data-ok>Submit Response</button>':''}</div>`,d=>{qClr();if(!qv('rs_m'))return qErr('rs_m','Please enter your response.');r.st='Response Received (In Progress)';r.rm='';d.close();toast(`Your response to request ${r.id} has been submitted.`);qRender()});
+ $('#dlg').classList.add('wide')}
+
+/* ---- renew registration (CR-23) ---- */
+const RDOCS={'Commercial License':[['Renewed trade license copy',1],['Owner / partner ID copies',0]]};
+PVIEWS.renew=()=>{const co=SES.co;const ip=co.reqs.find(r=>r.type==='Renewal'&&OPENST.includes(r.st));
+ const top=pHead('refresh','Renew Registration','Enter your renewed license and pay the renewal fee. Customs checks the renewed license.');
+ if(ip)return top+stop(`A renewal request ${ip.id} is already in progress. You can submit a new one after it is approved or rejected.`);
+ const susp=co.st==='Suspended';const lines=[['Renewal Fee',fee('renew',co)],...(susp?[['Late Renewal Fine',fee('fine',co)]]:[])];const tot=lines.reduce((a,l)=>a+l[1],0);
+ return top+`<form class="sec" id="rnF">${secH('building','Current registration')}${kv([['Registration Code',co.code],['Company Name',esc(co.n)],['Registration Status',pill(co.st)],['Current License Number',co.lic.no],['Issue Date',fD(co.lic.iss)],['Valid To',`<span style="${co.lic.to<D0()?'color:var(--red)':''}">${fD(co.lic.to)}</span>`]])}
+ ${secH('file','Renewed license','As written on your renewed trade license. The license number stays the same.')}<div class="g2">${qf('License Number',`<input class="in" readonly value="${esc(co.lic.no)}">`,1,'Read only. A new license number needs an amendment of your profile.')}${qf('New License Issue Date',`<input type="date" id="rn_i" class="in" max="${isoD(D0())}" value="${RNV.i||''}">`,1,'Not in the future.')}${qf('New License Valid From',`<input type="date" id="rn_f" class="in" value="${RNV.f||''}">`,1)}${qf('New License Valid To',`<input type="date" id="rn_t" class="in" value="${RNV.t||''}">`,1,'After the current expiry date.')}</div>
+ ${rnRoles(co)}
+ ${secH('clip','Renewal documents','Documents for your license type and the Renewal service.')}<div class="g2">${(RDOCS[co.lt]||[['Renewed license copy',1]]).map(([d,m],i)=>qf(esc(d),`<input type="file" id="rn_d${i}" data-mand="${m}" class="in" accept=".pdf,.jpg,.jpeg,.png" style="padding-top:9px">`,m,'PDF, JPG or PNG · max 5 MB')).join('')}${qf('Additional Documents',`<input type="file" id="rn_a" class="in" multiple style="padding-top:9px">`)}${qf('Description',`<input id="rn_ad" class="in" maxlength="100" placeholder="Describe the additional documents">`)}</div>
+ ${secH('receipt','Fee summary',co.aeo?'AEO fees apply.':'Sample fees from the service catalog.')}<div class="fees">${lines.map(([a,b])=>`<div><span>${a}</span><b>AED ${b.toFixed(2)}</b></div>`).join('')}<div class="tot"><span>Total</span><b>AED ${tot.toFixed(2)}</b></div></div>
+ <div class="row" style="justify-content:space-between"><button type="button" class="cancel" data-pa="cancelForm">${ic('x','width:16px;height:16px')}Cancel</button><button class="btn dark" id="rnGo" disabled>Pay and Submit ${ic('arrow','width:16px;height:16px')}</button></div></form>`};
+let RNR=null,RNV={};
+function rnRoles(co){const L=LIC[co.lt]||{roles:[]};const cur=RNR||{edit:false,roles:[...(co.bRoles||L.roles.slice(0,1))],acts:[...(co.bActs||ACT.slice(0,1))]};RNR=cur;
+ const chips=(k,list)=>`<div class="chips">${list.map(o=>`<label><input type="checkbox" data-rnr="${k}" value="${esc(o)}"${cur[k].includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`;
+ return secH('brief','Business roles and activities','Check them against your renewed license.')+(cur.edit?`<div class="g2"><div class="f full"><label>Business Roles<span class="req">*</span></label>${chips('roles',L.roles)}</div><div class="f full"><label>Business Activities<span class="req">*</span></label>${chips('acts',ACT)}</div></div><div><button type="button" class="btn grey" data-pa="rnUndo">Undo changes</button></div>`
+ :`${kv([['Business Roles',esc(cur.roles.join(', '))],['Business Activities',esc(cur.acts.join(', '))]])}<div><button type="button" class="btn" data-pa="rnEdit">${ic('edit','width:16px;height:16px')}Edit roles and activities</button></div>`)}
+function rnCheck(){const ok=qv('rn_i')&&qv('rn_f')&&qv('rn_t')&&(!RNR||(RNR.roles.length&&RNR.acts.length))&&[...document.querySelectorAll('#rnF input[type=file][data-mand="1"]')].every(i=>i.files.length);const b=$('#rnGo');if(b)b.disabled=!ok}
+function payModal(title,lines,onOk){const tot=lines.reduce((a,l)=>a+l[1],0);
+ dialog(`<h3>${title}</h3><p class="hint" style="font-size:13px">Prototype of the payment gateway.</p><div class="fees">${lines.map(([a,b])=>`<div><span>${a}</span><b>AED ${b.toFixed(2)}</b></div>`).join('')}<div class="tot"><span>Total</span><b>AED ${tot.toFixed(2)}</b></div></div><div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn grey" id="payFail">Simulate failed payment</button><span class="row"><button class="btn grey" data-close>Cancel</button><button class="btn dark" data-ok>Pay AED ${tot.toFixed(2)}</button></span></div>`,d=>{d.close();onOk(tot)});
+ $('#payFail').onclick=()=>{$('#dlg').close();toast('Your payment was not completed. Please try again.')}}
+function rnSubmit(){const co=SES.co;qClr();let bad=0;const i=qv('rn_i'),f=qv('rn_f'),t=qv('rn_t');
+ if(pD(i)>D0()){qErr('rn_i','Not in the future.');bad=1}if(pD(t)<=pD(f)){qErr('rn_t','Must be after New License Valid From.');bad=1}else if(pD(t)<=co.lic.to){qErr('rn_t','The new expiry date must be after the current expiry date.');bad=1}if(bad)return;
+ const susp=co.st==='Suspended';const lines=[['Renewal Fee',fee('renew',co)],...(susp?[['Late Renewal Fine',fee('fine',co)]]:[])];
+ payModal('Pay and submit renewal',lines,tot=>{const id=newId();co.reqs.unshift({id,type:'Renewal',sub:new Date(),st:'Submitted (In Progress)',by:SES.user.u,paid:tot,det:[['New license valid from',fD(pD(f))],['New license valid to',fD(pD(t))],['Business roles',RNR.roles.join(', ')],['Business activities',RNR.acts.join(', ')]]});RNR=null;toast(`Your renewal request ${id} has been submitted successfully.`);location.hash='requests'})}
+
+/* ---- update profile (CR-26) and amendment request (CR-27) ---- */
+let PD=null,PVER={},AMD=null;
+const TAGS=['<span class="rt t0">Read-only</span>','<span class="rt t1">No approval needed</span>','<span class="rt t2">Needs customs approval</span>'];
+PVIEWS.profile=()=>{const co=SES.co;const defs=co.type==='local'?PFL:PFF;PD=PD||{...co.prof};const canEdit=can('amend','New');
+ const secs2=[...new Set(defs.map(d=>d[0]))];
+ return pHead('edit','Update Profile','Change simple details at once; changes marked “Needs customs approval” go to customs as an amendment request.')+
+ (canEdit?'':`<div class="note">${ic('info')}You have view rights only.</div>`)+
+ `<div class="note">${ic('info')}Company users are managed in Manage Users, and brokers and foreign companies in Business Associations.</div>`+
+ secs2.map(sn=>`<section class="sec">${secH(secIcon(sn),sn)}<div class="g2">${defs.filter(d=>d[0]===sn).map(([,k,l,r,t])=>{const v=PD[k]??'';const changed=v!==(co.prof[k]??'');const ro=r===0||!canEdit;
+  let ctl=`<input id="pf_${k}" data-pk="${k}" class="in" type="${t==='date'?'date':'text'}" value="${esc(v)}"${ro?' readonly':''}>`;
+  if(t==='email'&&!ro)ctl=`<div class="vb">${ctl}${changed&&v?(PVER[k]===v?`<span class="ok" style="flex:none">${ic('check','width:14px;height:14px')}Verified</span>`:`<button type="button" class="btn" data-pa="pverify" data-k="${k}">Verify</button>`):''}</div>`;
+  return`<div class="f${changed?' chg':''}"><label for="pf_${k}">${l} ${TAGS[r]}</label>${ctl}${changed?`<span class="hint">${ic('info')}Changed from “${esc(co.prof[k]||'—')}”</span>`:''}</div>`}).join('')}</div></section>`).join('')+
+ (canEdit?`<div class="foot"><button type="button" class="cancel" data-pa="pfCancel">${ic('x','width:16px;height:16px')}Cancel</button><button class="btn dark" data-pa="pfSave">Save</button></div>`:'')};
+function pfSave(){const co=SES.co;const defs=co.type==='local'?PFL:PFF;const ch=defs.filter(([,k])=>(PD[k]??'')!==(co.prof[k]??''));
+ if(!ch.length)return toast('There are no changes to save.');
+ for(const [,k,l,r,t] of ch)if(t==='email'&&PD[k]){if(!EMAIL.test(PD[k]))return toast(`${l}: enter a valid email address.`);if(PVER[k]!==PD[k])return toast(`Verify the new ${l} with the code we email you before saving.`)}
+ const appr=ch.filter(d=>d[3]===2),noap=ch.filter(d=>d[3]===1);
+ if(appr.length){const ip=co.reqs.find(r=>r.type==='Amendment'&&OPENST.includes(r.st));if(ip)return toast(`Amendment request ${ip.id} is already in progress. You can submit a new one after it is approved or rejected.`)}
+ noap.forEach(([,k,l])=>{co.hist.push({t:new Date(),u:SES.user.u,f:l,o:co.prof[k],n:PD[k]});co.prof[k]=PD[k]});
+ if(appr.length){AMD=appr.map(([s,k,l])=>({s,k,l,o:co.prof[k]||'—',n:PD[k]||'—'}));if(noap.length)toast('Your other changes have been saved. The changes that need approval go to customs.');location.hash='amend'}
+ else{PD=null;PVER={};toast('Your profile has been updated.');qRender()}}
+PVIEWS.amend=()=>{if(!AMD){setTimeout(()=>location.hash='profile');return''}
+ return pHead('edit','Amendment Request','These changes need customs approval. Your registration keeps its current values until customs approves.')+
+ `<section class="sec">${secH('edit','Requested changes')}${tbl(['Section','Field','Current Value','New Value'],AMD.map(c=>[esc(c.s),esc(c.l),esc(c.o),`<b style="color:#065f46">${esc(c.n)}</b>`]))}
+ <div class="g2">${qf('Reason for Amendment',`<textarea id="am_r" class="in" maxlength="500" placeholder="Explain why these details changed"></textarea>`,1,'',1)}${qf('Supporting Documents',`<input type="file" id="am_f" class="in" multiple style="padding-top:9px">`,0,'For example the amended trade license.')}${qf('Description',`<input id="am_d" class="in" maxlength="100" placeholder="Describe the documents">`)}</div></section>
+ <div class="foot"><button type="button" class="btn grey" data-pa="amBack">Back</button><button class="btn dark" data-pa="amGo">Submit ${ic('arrow','width:16px;height:16px')}</button></div>`};
+function amGo(){qClr();if(!qv('am_r'))return qErr('am_r','Please enter the reason for the amendment.');const co=SES.co,id=newId();
+ co.reqs.unshift({id,type:'Amendment',sub:new Date(),st:'Submitted (In Progress)',by:SES.user.u,det:AMD.map(c=>[c.l,`${c.o} → ${c.n}`]).concat([['Reason',qv('am_r')]])});
+ AMD=null;PD=null;PVER={};toast(`Your amendment request ${id} has been submitted successfully.`);location.hash='requests'}
+
+/* ---- representative cards (CR-38, CR-41, CR-42, CR-43) ---- */
+const cardSt=c=>c.st==='Cancelled'?'Cancelled':c.to<D0()?'Expired':'Active';
+const cardName=c=>[c.fn,c.sn,c.ln].filter(Boolean).join(' ');
+const RENEW_WIN=60;
+PVIEWS.cards=()=>{const co=SES.co;const cn=can('card','New');
+ return pHead('card','Representative Cards','Cards for the people who represent your company at customs.',cn?`<button class="btn dark" data-pa="cardNew">${ic('plus','width:16px;height:16px')}New Card</button>`:'')+
+ tbl(['Card No','Representative','Card Type','Valid From','Valid To','Status',''],co.cards.map((c,i)=>{const st=cardSt(c);const pend=c.pend&&co.reqs.find(r=>r.id===c.pend&&OPENST.includes(r.st));
+  const acts=pend?`<span class="pill p-blue">Request ${c.pend} in progress</span>`:[can('card','New')&&st!=='Cancelled'?`<button class="btn sm" data-pa="cardRenew" data-i="${i}">Renew</button>`:'',can('card','Amend')&&st==='Active'?`<button class="btn sm" data-pa="cardAmend" data-i="${i}">Amend</button>`:'',can('card','Cancel')&&st==='Active'?`<button class="btn sm no" data-pa="cardCancel" data-i="${i}">Cancel Card</button>`:''].join('');
+  return[c.no,esc(cardName(c)),c.ct,fD(c.from),`<span style="${st==='Expired'?'color:var(--red)':''}">${fD(c.to)}</span>`,pill(st),`<div class="row">${acts}</div>`]}),'Your company has no representative cards.')+
+ `<p class="hint">${ic('info')}Customs sets the card validity when it approves the request. Renewal opens ${RENEW_WIN} days before expiry and stays open after expiry.</p>`};
+let CF=null;
+function cardForm(mode,c){CF={mode,c,src:mode==='new'?'new':'',uid:'',ct:c?.ct||'Digital',v:c?{fn:c.fn,sn:c.sn,ln:c.ln,nat:c.nat,idType:c.idType,idNo:c.idNo,iss:isoD(c.iss),exp:isoD(c.exp),mob:c.mob,email:c.email,des:c.des}:{idType:'Identity Card'},addr:'',files:{}};location.hash='card'}
+PVIEWS.card=()=>{if(!CF){setTimeout(()=>location.hash='cards');return''}const co=SES.co,v=CF.v;
+ const ttl={new:'Representative Card – New',renew:'Representative Card – Renewal',amend:'Representative Card – Amendment'}[CF.mode];
+ const lines=cardFees();const tot=lines.reduce((a,l)=>a+l[1],0);
+ const inp=(k,l,req,o={})=>qf(l,o.sel?qsel('cf_'+k,o.sel,v[k]||'','Select '+lower(l),` data-cf="${k}"`):`<input id="cf_${k}" data-cf="${k}" class="in" type="${o.t||'text'}" value="${esc(v[k]||'')}" placeholder="${esc(o.ph||'Enter '+lower(l))}"${o.max?` maxlength="${o.max}"`:''}>`,req,o.h);
+ return pHead('card',ttl,CF.c?`Card ${CF.c.no} · ${esc(cardName(CF.c))}`:'The officer sets the card validity on approval.')+
+ `<form class="sec" id="cfF">${CF.mode==='new'?`${secH('user','Representative')}<div class="chips" role="radiogroup" aria-label="Representative source">${['Existing user','New person'].map(o=>`<label><input type="radio" name="cf_src" value="${o==='Existing user'?'user':'new'}"${(CF.src==='user')===(o==='Existing user')?' checked':''}>${o}</label>`).join('')}</div>
+ ${CF.src==='user'?qf('Company User',`<select id="cf_uid" class="in${CF.uid?'':' ph'}"><option value="">Select company user</option>${co.users.filter(u=>u.st==='Active').map(u=>`<option value="${u.u}"${CF.uid===u.u?' selected':''}>${esc(u.fn+' '+u.ln)} (${u.u})</option>`).join('')}</select>`,1,'The details below fill in from the user.'):''}`:''}
+ ${secH('user','Personal details')}<div class="g2">${inp('fn','First Name',1,{max:50})}${inp('sn','Second Name',0,{max:50})}${inp('ln','Last Name',1,{max:50})}${inp('nat','Nationality',1,{sel:COUNTRIES})}${inp('idType','Identification Type',1,{sel:['Identity Card','Passport']})}${inp('idNo','Document Number',1,{ph:v.idType==='Passport'?'Passport number':'784-YYYY-NNNNNNN-N'})}${inp('iss','Document Issue Date',1,{t:'date'})}${inp('exp','Document Expiry Date',1,{t:'date'})}${inp('mob','Mobile',1,{ph:'+971 5X XXX XXXX'})}${inp('email','Email',1)}${inp('des','Designation',1,{sel:DESIG})}</div>
+ ${secH('clip','Photo and documents')}<div class="g2">${qf('Photo',`<input type="file" id="cf_photo" data-cff="photo" class="in" accept=".jpg,.jpeg,.png" style="padding-top:9px">`+upl('photo'),CF.mode!=='amend','JPG or PNG on a plain white or blue background. The photo is printed on the card.')}${qf('Identity Documents',`<input type="file" id="cf_ids" data-cff="ids" class="in" multiple accept=".pdf,.jpg,.jpeg,.png" style="padding-top:9px">`+upl('ids'),CF.mode==='new','Passport or Identity Card copy.')}</div>
+ ${secH('card','Card type')}<div class="chips" role="radiogroup" aria-label="Card type">${['Digital','Digital and Physical'].map(o=>`<label><input type="radio" name="cf_ct" value="${o}"${CF.ct===o?' checked':''}>${o}</label>`).join('')}</div>
+ ${CF.ct==='Digital and Physical'?qf('Delivery Address',`<textarea id="cf_addr" class="in" maxlength="250" placeholder="Enter the delivery address">${esc(CF.addr)}</textarea>`,1):''}
+ ${secH('receipt','Fee summary',co.aeo?'AEO fees apply.':'Sample fees from the service catalog.')}<div class="fees">${lines.map(([a,b])=>`<div><span>${a}</span><b>AED ${b.toFixed(2)}</b></div>`).join('')}<div class="tot"><span>Total</span><b>AED ${tot.toFixed(2)}</b></div></div>
+ <div class="row" style="justify-content:space-between"><button type="button" class="cancel" data-pa="cancelForm" data-to="cards">${ic('x','width:16px;height:16px')}Cancel</button><button type="button" class="btn dark" data-pa="cfGo">Pay and Submit ${ic('arrow','width:16px;height:16px')}</button></div></form>`};
+const upl=k=>CF.files[k]?.length?`<span class="ok">${ic('check','width:14px;height:14px')}Uploaded: ${esc(CF.files[k].join(', '))}</span>`:'';
+const cardFees=()=>{const co=SES.co;return[['Card Fee',fee('card',co)],...(CF.ct==='Digital and Physical'?[['Printing Fee',fee('print',co)],['Courier Fee',fee('courier',co)]]:[])]};
+function cfGo(){qClr();const v=CF.v;let bad=0;const need=(k,m)=>{if(!String(v[k]||'').trim()){qErr('cf_'+k,m||'This field is mandatory.');bad=1;return 0}return 1};
+ if(CF.mode==='new'&&CF.src==='user'&&!CF.uid){qErr('cf_uid','Please select a company user.');bad=1}
+ ['fn','ln'].forEach(k=>{if(need(k)&&!NAMERX.test(v[k])){qErr('cf_'+k,'Letters, spaces, hyphen and apostrophe only.');bad=1}});if(v.sn&&!NAMERX.test(v.sn)){qErr('cf_sn','Letters, spaces, hyphen and apostrophe only.');bad=1}
+ need('nat');need('idType');if(need('idNo')&&!(v.idType==='Passport'?PASSRX:EIDRX).test(v.idNo)){qErr('cf_idNo',v.idType==='Passport'?'6–20 letters and numbers.':'Use the format 784-YYYY-NNNNNNN-N.');bad=1}
+ if(need('iss')&&pD(v.iss)>D0()){qErr('cf_iss','The issue date cannot be in the future.');bad=1}if(need('exp')&&(pD(v.exp)<D0()||(v.iss&&pD(v.exp)<=pD(v.iss)))){qErr('cf_exp','After the issue date and not in the past.');bad=1}
+ if(need('mob')&&!/^\+?[\d ]{7,16}$/.test(v.mob)){qErr('cf_mob','Enter a valid mobile number.');bad=1}if(need('email')&&!EMAIL.test(v.email)){qErr('cf_email','Enter a valid email address.');bad=1}need('des');
+ if(CF.mode!=='amend'&&!CF.files.photo?.length){qErr('cf_photo','Please upload the photo.');bad=1}if(CF.mode==='new'&&!CF.files.ids?.length){qErr('cf_ids','Please upload the identity documents.');bad=1}
+ if(CF.ct==='Digital and Physical'&&!qv('cf_addr')){qErr('cf_addr','Please enter the delivery address.');bad=1}
+ if(bad){document.querySelector('.f.err')?.scrollIntoView({behavior:'smooth',block:'center'});return}
+ payModal('Pay and submit',cardFees(),tot=>{const co=SES.co,id=newId();const type={new:'Representative Card – New',renew:'Representative Card – Renewal',amend:'Representative Card – Amendment'}[CF.mode];
+  co.reqs.unshift({id,type,sub:new Date(),st:'Submitted (In Progress)',by:SES.user.u,paid:tot,det:[...(CF.c?[['Card',CF.c.no]]:[]),['Representative',[v.fn,v.sn,v.ln].filter(Boolean).join(' ')],['Card type',CF.ct]]});
+  if(CF.c)CF.c.pend=id;CF=null;toast(`Your representative card request ${id} has been submitted successfully.`);location.hash='requests'})}
+function cardRenew(i){const c=SES.co.cards[i];if(cardSt(c)==='Active'){const from=new Date(c.to);from.setDate(from.getDate()-RENEW_WIN);if(D0()<from)return toast(`This card can be renewed from ${fD(from)}.`)}cardForm('renew',c)}
+function cardCancel(i){const co=SES.co,c=co.cards[i];dialog(`<h3>Cancel Representative Card</h3><p class="hint" style="font-size:13px">${c.no} · ${esc(cardName(c))}</p><div class="f"><label for="cc_r">Cancellation Reason<span class="req">*</span></label><textarea id="cc_r" class="in" maxlength="500" placeholder="Explain why the card is cancelled"></textarea></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn grey" data-close>Back</button><button class="btn dark" data-ok>Submit</button></div>`,d=>{qClr();if(!qv('cc_r'))return qErr('cc_r','Please enter the reason for cancellation.');const rs=qv('cc_r');
+ qConfirm('Cancel card',`Are you sure you want to request the cancellation of card ${c.no}?`,()=>{const id=newId();co.reqs.unshift({id,type:'Representative Card – Cancellation',sub:new Date(),st:'Submitted (In Progress)',by:SES.user.u,det:[['Card',c.no],['Representative',cardName(c)],['Reason',rs]]});c.pend=id;toast(`Your cancellation request ${id} has been submitted successfully.`);qRender()})})}
+
+/* ---- manage users (CR-13, 13A, 13D, 13E) ---- */
+let UF={};
+PVIEWS.users=()=>{const co=SES.co;let rows=[...co.users].sort((a,b)=>b.created-a.created);const f=UF;
+ if(f.u)rows=rows.filter(x=>x.u.includes(f.u.toLowerCase()));if(f.n)rows=rows.filter(x=>(x.fn+' '+x.ln).toLowerCase().includes(f.n.toLowerCase()));if(f.e)rows=rows.filter(x=>x.email.toLowerCase().includes(f.e.toLowerCase()));if(f.r)rows=rows.filter(x=>x.roles.includes(f.r));if(f.s)rows=rows.filter(x=>x.st===f.s);
+ const up=can('users','Amend'),add=can('users','New');
+ return pHead('users','Manage Users','The users of your company and their roles.',add?`<button class="btn dark" data-pa="userAdd">${ic('adduser','width:16px;height:16px')}Add User</button>`:'')+
+ `<form class="sec" id="usF"><div class="g4">${qf('Username',`<input id="us_u" class="in" maxlength="30" value="${esc(f.u||'')}" placeholder="Enter username">`)}${qf('Name',`<input id="us_n" class="in" maxlength="50" value="${esc(f.n||'')}" placeholder="Enter name">`)}${qf('Email',`<input id="us_e" class="in" maxlength="100" value="${esc(f.e||'')}" placeholder="Enter email">`)}${qf('Role',qsel('us_r',co.roles.map(r=>r.n),f.r,'All'))}${qf('Status',qsel('us_s',['Active','Inactive'],f.s,'All'))}</div><div class="row" style="justify-content:flex-end"><button type="button" class="btn grey" data-pa="usClear">Clear</button><button class="btn dark">${ic('search','width:16px;height:16px')}Search</button></div></form>`+
+ tbl(['Username','Full Name','Email','Roles','Status','Created','Last Login',''],rows.map(x=>[x.u+(x.must?' <span class="pill p-amb">Must change password</span>':''),esc(x.fn+' '+x.ln),esc(x.email),esc(x.roles.join(', ')),pill(x.st),fD(x.created),x.last?fDT(x.last):'',`<div class="row">${up?`<button class="btn sm" data-pa="userEdit" data-u="${x.u}">Edit</button>`:''}${up?(x.st==='Active'?`<button class="btn sm no" data-pa="userTog" data-u="${x.u}">Deactivate</button>`:`<button class="btn sm ok" data-pa="userTog" data-u="${x.u}">Activate</button>`):''}</div>`]),'No users match your search.')};
+function userForm(un){const co=SES.co;const x=un?co.users.find(y=>y.u===un):{idType:'Identity Card',roles:[]};
+ dialog(`<h3>${un?'Edit User':'Add User'}</h3><div class="g2" style="margin-top:12px">${qf('Username',`<input id="uf_u" class="in" maxlength="30" value="${esc(x.u||'')}"${un?' readonly':''} placeholder="Enter username">`,1,un?'':'4–30 characters; letters, numbers, . _ -; starts with a letter.')}${qf('Email',`<input id="uf_e" class="in" maxlength="100" value="${esc(x.email||'')}" placeholder="Enter email">`,1,'Login details are sent to this email.')}
+ ${qf('First Name',`<input id="uf_fn" class="in" maxlength="50" value="${esc(x.fn||'')}" placeholder="Enter first name">`,1)}${qf('Last Name',`<input id="uf_ln" class="in" maxlength="50" value="${esc(x.ln||'')}" placeholder="Enter last name">`,1)}${qf('Designation',qsel('uf_d',DESIG,x.des,'Select designation'),1)}${qf('Identification Type',qsel('uf_it',['Identity Card','Passport'],x.idType,null),1)}
+ ${qf('Document Number',`<input id="uf_no" class="in" value="${esc(x.idNo||'')}" placeholder="784-YYYY-NNNNNNN-N or passport">`,1)}${qf('Issuing Country',qsel('uf_ic',COUNTRIES,x.idC,'Select issuing country'),0,'Mandatory for a passport.')}${qf('Issue Date',`<input type="date" id="uf_is" class="in" value="${x.iss?isoD(x.iss):''}">`,1)}${qf('Expiry Date',`<input type="date" id="uf_ex" class="in" value="${x.exp?isoD(x.exp):''}">`,1)}
+ <div class="f full"><span style="font-size:13px">Roles<span class="req">*</span></span><div class="chips">${co.roles.map(r=>`<label><input type="checkbox" name="uf_r" value="${esc(r.n)}"${x.roles.includes(r.n)?' checked':''}>${esc(r.n)}</label>`).join('')}</div></div>${qf('Status',`<input class="in" readonly value="${x.st||'Active'}">`)}</div>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn grey" id="ufCancel">Cancel</button><button class="btn dark" data-ok>Save</button></div>`,d=>{
+  qClr();let bad=0;const u=qv('uf_u'),it=qv('uf_it'),roles=[...document.querySelectorAll('[name=uf_r]:checked')].map(i=>i.value);
+  if(!un){if(!/^[A-Za-z][A-Za-z0-9._-]{3,29}$/.test(u)){qErr('uf_u','4–30 characters; letters, numbers, . _ -; starts with a letter; no spaces.');bad=1}else if(findUser(u)){qErr('uf_u','This username is already taken.');bad=1}}
+  if(!EMAIL.test(qv('uf_e'))){qErr('uf_e','Enter a valid email address.');bad=1}
+  ['uf_fn','uf_ln'].forEach(k=>{if(!NAMERX.test(qv(k))){qErr(k,'Letters, spaces, hyphen and apostrophe only.');bad=1}});if(!qv('uf_d')){qErr('uf_d','Please select a designation.');bad=1}
+  if(!(it==='Passport'?PASSRX:EIDRX).test(qv('uf_no'))){qErr('uf_no',it==='Passport'?'6–20 letters and numbers.':'Use the format 784-YYYY-NNNNNNN-N.');bad=1}if(it==='Passport'&&!qv('uf_ic')){qErr('uf_ic','Please select the issuing country.');bad=1}
+  if(!qv('uf_is')||pD(qv('uf_is'))>D0()){qErr('uf_is','Not in the future.');bad=1}if(!qv('uf_ex')||pD(qv('uf_ex'))<D0()||pD(qv('uf_ex'))<=pD(qv('uf_is'))){qErr('uf_ex','After the issue date and not in the past.');bad=1}
+  if(!roles.length){toast('Select at least one role.');bad=1}if(bad)return;
+  const o={email:qv('uf_e'),fn:qv('uf_fn'),ln:qv('uf_ln'),des:qv('uf_d'),idType:it,idNo:qv('uf_no'),idC:qv('uf_ic'),iss:pD(qv('uf_is')),exp:pD(qv('uf_ex')),roles};
+  if(un){Object.assign(x,o);d.close();toast('User details have been updated.');qRender();return}
+  const temp='Tmp@'+Math.floor(10000+Math.random()*89999)+'q';co.users.push({u,...o,st:'Active',created:new Date(),last:null,must:true,temp});
+  $('#dlgBody').innerHTML=`<h3>User ${esc(u)} has been created</h3><p>Login details have been sent to ${esc(o.email)}.</p><div class="mail"><b>Subject:</b> Your Bayan ACI login details<br><br>Dear ${esc(o.fn+' '+o.ln)},<br>A user account has been created for you by ${esc(co.n)} on the Bayan ACI customs portal.<br>Username: <b>${esc(u)}</b><br>Temporary password: <b>${temp}</b><br>This temporary password is valid for 24 hours. When you log in for the first time, you will be asked to set a new password.</div><p class="hint">Prototype: this is the email of CR-13B. Log out and sign in as ${esc(u)} with this password to see the first login.</p><div class="row" style="justify-content:flex-end"><button class="btn dark" data-close>Done</button></div>`;qRender()});
+ $('#dlg').classList.add('wide');$('#ufCancel').onclick=()=>{if($('#ufc'))return;$('#ufCancel').parentElement.insertAdjacentHTML('beforebegin','<div id="ufc" class="banner" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1">Are you sure you want to cancel? The information you entered will not be saved.</span><button class="btn grey sm" id="ufNo">No</button><button class="btn dark sm" data-close>Yes</button></div>');$('#ufNo').onclick=()=>$('#ufc').remove()}}
+function userTog(un){const co=SES.co,x=co.users.find(y=>y.u===un);
+ if(x.st==='Active'){if(x===SES.user)return toast('You cannot deactivate your own account.');if(x.roles.includes('Company Admin')&&co.users.filter(y=>y.st==='Active'&&y.roles.includes('Company Admin')).length<2)return toast('At least one active admin user is required.');
+  qConfirm('Deactivate user',`Are you sure you want to deactivate ${esc(un)}? The user will no longer be able to log in.`,()=>{x.st='Inactive';toast(`User ${un} has been deactivated.`);qRender()})}
+ else qConfirm('Activate user',`Are you sure you want to activate ${esc(un)}?`,()=>{x.st='Active';toast(`User ${un} has been activated.`);qRender()})}
+
+/* ---- manage roles (CR-45) ---- */
+PVIEWS.roles=()=>{const co=SES.co;return pHead('key','Manage Roles','Each role decides which services its users see and what they can do.',`<button class="btn dark" data-pa="roleAdd">${ic('plus','width:16px;height:16px')}Add Role</button>`)+
+ tbl(['Role','Services and actions','Users',''],co.roles.map((r,i)=>[`<b style="font-weight:600">${esc(r.n)}</b>${r.sys?' <span class="pill">System</span>':''}`,r.sys?'All services':SVCS.filter(s=>r.p[s.k]?.length).map(s=>`${s.n}: ${r.p[s.k].length===1&&r.p[s.k][0]==='View'?'View only':r.p[s.k].join(', ')}`).join('<br>')||'—',co.users.filter(u=>u.roles.includes(r.n)).length,r.sys?'':`<button class="btn sm" data-pa="roleEdit" data-i="${i}">Edit</button>`]))+`<p class="hint">${ic('info')}Only services that need login can be given in roles. Changed roles apply from the user's next login.</p>`};
+function roleForm(i){const co=SES.co;const r=i==null?{n:'',p:{}}:co.roles[i];
+ dialog(`<h3>${i==null?'Add Role':'Edit Role'}</h3>${qf('Role Name',`<input id="rf_n" class="in" maxlength="100" value="${esc(r.n)}" placeholder="Enter role name">`,1)}
+ <div class="tw" style="margin-top:12px"><table><thead><tr><th>Service</th>${['New','Amend','Cancel','View'].map(a=>`<th>${a}</th>`).join('')}</tr></thead><tbody>${SVCS.map(s=>`<tr><td>${s.n}</td>${['New','Amend','Cancel','View'].map(a=>`<td>${s.acts.includes(a)?`<input type="checkbox" name="rf_p" data-s="${s.k}" value="${a}"${r.p[s.k]?.includes(a)?' checked':''} aria-label="${s.n} ${a}" style="width:18px;height:18px">`:'<span class="hint">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="hint">${ic('info')}View alone means view only.</p>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn grey" data-close>Cancel</button><button class="btn dark" data-ok>Save</button></div>`,d=>{qClr();const n=qv('rf_n');if(!n)return qErr('rf_n','Please enter the role name.');if(co.roles.some((x,j)=>j!==i&&x.n.toLowerCase()===n.toLowerCase()))return qErr('rf_n','This role name already exists.');
+  const p={};document.querySelectorAll('[name=rf_p]:checked').forEach(c=>{(p[c.dataset.s]??=[]).push(c.value)});Object.values(p).forEach(a=>{if(!a.includes('View'))a.push('View')});
+  if(i==null)co.roles.push({n,p});else{const old=r.n;r.n=n;r.p=p;co.users.forEach(u=>u.roles=u.roles.map(x=>x===old?n:x))}d.close();toast(`Role ${n} has been saved.`);qRender()});$('#dlg').classList.add('wide')}
+
+/* ---- business associations (CR-14, CR-15, CR-16, 16A, 16B) ---- */
+let ATAB='list',AF={},ADR=null,AQ='';
+const aSt=a=>a.to&&a.to<D0()?'Expired':a.st;
+const AKIND={broker:'Company to Customs Broker',aci:'ACI Filing by Foreign Company'};
+PVIEWS.assoc=()=>{const co=SES.co;const up=can('assoc','Amend')||can('assoc','New');
+ const tabs=`<div class="tabs">${[['list','Associations'],['broker','Company to Customs Broker'],['aci','ACI Filing by Foreign Company']].map(([k,l])=>`<button class="${ATAB===k?'on':''}" data-pa="aTab" data-t="${k}">${l}</button>`).join('')}</div>`;
+ let body='';
+ if(ATAB==='list'){let rows=[...co.assoc].sort((a,b)=>b.from-a.from);const f=AF;if(f.k)rows=rows.filter(a=>AKIND[a.kind]===f.k);if(f.q)rows=rows.filter(a=>(a.code+' '+a.n).toLowerCase().includes(f.q.toLowerCase()));if(f.s)rows=rows.filter(a=>aSt(a)===f.s);
+  body=`<form class="sec" id="asF"><div class="g4">${qf('Association Type',qsel('as_k',Object.values(AKIND),f.k,'All'))}${qf('Registration Code / Name',`<input id="as_q" class="in" maxlength="150" value="${esc(f.q||'')}" placeholder="Enter code or name">`)}${qf('Status',qsel('as_s',['Active','Inactive','Expired'],f.s,'All'))}</div><div class="row" style="justify-content:flex-end"><button type="button" class="btn grey" data-pa="asClear">Clear</button><button class="btn dark">${ic('search','width:16px;height:16px')}Search</button></div></form>`+
+  tbl(['Association Type','Registration Code / Name','Start Date / End Date','Allowed','Status',''],rows.map(a=>{const st=aSt(a),i=co.assoc.indexOf(a);return[AKIND[a.kind],`${a.code}<br>${esc(a.n)}`,`${fD(a.from)} – ${a.to?fD(a.to):'No end date'}`,a.kind==='aci'?a.aci:a.decl==='All'?'All declarations':a.types.join(', '),pill(st),up&&st!=='Expired'?`<button class="btn sm ${st==='Active'?'no':'ok'}" data-pa="aTog" data-i="${i}">${st==='Active'?'Deactivate':'Activate'}</button>`:'']}),'No associations match your search.')}
+ else body=aSetup(ATAB,up);
+ return pHead('link','Business Associations','Allow customs brokers to file declarations, and foreign companies to file ACI manifests, on your behalf.')+tabs+body};
+function aSetup(kind,up){const co=SES.co;if(!ADR||ADR.kind!==kind)ADR={kind,set:co.aset[kind],rows:co.assoc.filter(a=>a.kind===kind).map(a=>({...a,types:[...(a.types||[])],src:a}))};
+ const opts3=kind==='broker'?['Self Submission (No Broker Allowed)','Specific Brokers Allowed','Open to All Brokers']:['Self Submission (No Company Allowed)','Specific Companies Allowed','Open to All Companies'];
+ const spec=ADR.set===opts3[1];const pool=kind==='broker'?BROKERS:FOREIGNS;const who=kind==='broker'?'broker':'company';
+ const rows=ADR.rows.map((r,i)=>`<div class="pbox"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(r.n)} · ${r.code}</b>${r.src?'':`<button type="button" class="cancel" data-pa="aRm" data-i="${i}">${ic('x','width:16px;height:16px')}Remove</button>`}</div><div class="g4">
+  ${qf('Association Status',`<label class="chk1"><input type="checkbox" data-ar="${i}" data-k="st"${r.st==='Active'?' checked':''}> Active</label>`)}${qf('Start Date',`<input type="date" class="in" id="ar_f${i}" data-ar="${i}" data-k="from" value="${r.from?isoD(r.from):''}"${r.src?'':` min="${isoD(D0())}"`}>`,1)}${qf('End Date',`<input type="date" class="in" id="ar_t${i}" data-ar="${i}" data-k="to" value="${r.to?isoD(r.to):''}">`,kind==='aci',kind==='broker'?'Leave empty for no end date.':'')}
+  ${kind==='broker'?qf('Declaration Type Allowed',`<select class="in" data-ar="${i}" data-k="decl">${['All','Specific'].map(o=>`<option${r.decl===o?' selected':''}>${o}</option>`).join('')}</select>`,1):qf('Allowed ACI Filing',`<select class="in${r.aci?'':' ph'}" id="ar_a${i}" data-ar="${i}" data-k="aci"><option value="">Select</option>${ACIF.map(o=>`<option${r.aci===o?' selected':''}>${o}</option>`).join('')}</select>`,1)}</div>
+  ${kind==='broker'&&r.decl==='Specific'?`<div class="f" id="ar_d${i}"><span style="font-size:13px">Allowed Declaration Types<span class="req">*</span></span><div class="chips">${DECL.map(o=>`<label><input type="checkbox" data-art="${i}" value="${o}"${r.types.includes(o)?' checked':''}>${o}</label>`).join('')}</div></div>`:''}
+  ${qf('Attachment',r.file?`<span class="ok">${ic('file','width:14px;height:14px')}${esc(r.file)}</span>`:`<input type="file" class="in" data-arf="${i}" accept=".pdf,.jpg,.jpeg,.png" style="padding-top:9px">`,0,'An authorization letter or agreement protects both sides if a dispute arises.')}</div>`).join('');
+ return`<section class="sec">${secH(kind==='broker'?'brief':'globe',AKIND[kind],kind==='broker'?'Which customs brokers can use your registration code.':'Which foreign companies can file ACI manifests for you.')}
+ <div class="f"><span style="font-size:13px">Allowed Association<span class="req">*</span></span><div class="chips" role="radiogroup">${opts3.map(o=>`<label><input type="radio" name="a_set" value="${o}"${ADR.set===o?' checked':''}${up?'':' disabled'}>${o}</label>`).join('')}</div></div>
+ ${spec?`<div class="f"><label for="a_q">${kind==='broker'?'Broker Search':'Foreign Company Search'}</label><input id="a_q" class="in" value="${esc(AQ)}" placeholder="Enter at least 3 characters of the name or registration code" autocomplete="off"><div id="a_res">${aPick(AQ,pool,who)}</div></div>${rows||`<div class="hint">${ic('info')}Please add at least one ${who}.</div>`}`:`<div class="note">${ic('info')}${ADR.set.startsWith('Self')?`No ${who} can file for your company.`:`Any active registered ${who} can file for your company.`} The ${who} list is not used.</div>`}
+ <div class="note" style="background:#f8fafc;border-color:var(--sline);color:#4b5563">${ic('info')}Associations take effect on save; no customs approval is needed.</div>
+ ${up?`<div class="row" style="justify-content:flex-end"><button class="btn grey" data-pa="aCancel">Cancel</button><button class="btn dark" data-pa="aSave">Save</button></div>`:''}</section>`}
+const aPick=(q,pool,who)=>q.length<3?'':`<div class="pick">${pool.filter(c=>(c.code+' '+c.n).toLowerCase().includes(q.toLowerCase())).map(c=>`<button type="button" data-pa="aAdd" data-c="${c.code}"><span><b>${esc(c.n)}</b> · ${c.code}</span>${ADR.rows.some(r=>r.code===c.code)?'<span class="pill">Added</span>':`<span class="pill p-blue">Add ${who}</span>`}</button>`).join('')||`<p class="hint">No active registered ${who} matches.</p>`}</div>`;
+function aSave(){const co=SES.co,k=ADR.kind;const spec=ADR.set.startsWith('Specific');
+ if(spec){if(!ADR.rows.length)return toast(`Please add at least one ${k==='broker'?'broker':'company'}.`);let bad=0;qClr();
+  ADR.rows.forEach((r,i)=>{if(!r.from){qErr('ar_f'+i,'Please enter the start date.');bad=1}else if(!r.src&&r.from<D0()){qErr('ar_f'+i,'Today or later.');bad=1}
+   if(k==='aci'&&!r.to){qErr('ar_t'+i,'Please enter the end date.');bad=1}else if(r.to&&r.from&&r.to<=r.from){qErr('ar_t'+i,'After the start date.');bad=1}
+   if(k==='aci'&&!r.aci){qErr('ar_a'+i,'Please select the allowed ACI filing.');bad=1}
+   if(k==='broker'&&r.decl==='Specific'&&!r.types.length){toast('Select at least one allowed declaration type.');bad=1}});if(bad)return}
+ co.aset[k]=ADR.set;co.assoc=co.assoc.filter(a=>a.kind!==k).concat(ADR.rows.map(r=>{const{src,...o}=r;return o}));ADR=null;toast('Business associations have been saved successfully.');qRender()}
+function aTog(i){const a=SES.co.assoc[i];if(a.st==='Active')qConfirm('Deactivate association',`Are you sure you want to deactivate the association with ${esc(a.n)}? They will no longer be able to submit on your behalf.`,()=>{a.st='Inactive';ADR=null;toast(`The association with ${a.n} has been deactivated.`);qRender()});
+ else qConfirm('Activate association',`Are you sure you want to activate the association with ${esc(a.n)}?`,()=>{if(a.to&&a.to<D0())return toast('This association has expired. Please add it again with new dates.');a.st='Active';ADR=null;toast(`The association with ${a.n} has been activated.`);qRender()})}
+
+/* ---- verify contact details (CR-37) ---- */
+let VC=null;
+PVIEWS.verify=()=>{const co=SES.co;VC=VC||{em1:co.prof.em1||'',em2:co.prof.em2||'',mob:co.prof.omob||'',ok:{},still:false};
+ const em=(k,l,req)=>`<div class="f"><label for="vc_${k}">${l}${req?'<span class="req">*</span>':''}</label><div class="vb"><input id="vc_${k}" data-vc="${k}" class="in" value="${esc(VC[k])}" placeholder="Enter email address">${VC[k]?(VC.ok[k]===VC[k]?`<span class="ok" style="flex:none">${ic('check','width:14px;height:14px')}Verified</span>`:`<button type="button" class="btn" data-pa="vcOtp" data-k="${k}">Verify</button>`):''}</div></div>`;
+ const ready=VC.em1&&VC.ok.em1===VC.em1&&(!VC.em2||VC.ok.em2===VC.em2);
+ return pHead('mail','Verify Contact Details','Customs sends renewal reminders, decisions and notices to these details. Please confirm they are still correct.')+
+ `<section class="sec">${secH('mail','Email addresses for official communication','Confirm each email, or change it, and verify it with the code we send.')}<div class="g2">${em('em1','Official Email Address 1',1)}${em('em2','Official Email Address 2',0)}
+ <div class="f"><label for="vc_mob">Mobile Number</label><input id="vc_mob" data-vc="mob" class="in" value="${esc(VC.mob)}" placeholder="Enter mobile number"><label class="chk1"><input type="checkbox" id="vc_still"${VC.still?' checked':''}> Still correct</label></div>${qf('Last Validated On',`<input class="in" readonly value="${fD(co.validated)}">`)}</div></section>
+ <div class="row" style="justify-content:flex-end"><button class="btn dark" data-pa="vcGo"${ready?'':' disabled'}>Confirm</button></div>`};
+function vcGo(){const co=SES.co;if(VC.em2&&VC.em2.toLowerCase()===VC.em1.toLowerCase())return toast('Email Address 2 must be different from Email Address 1.');if(VC.mob&&!/^\+?[\d ]{7,16}$/.test(VC.mob))return toast('Enter a valid mobile number.');
+ ['em1','em2'].forEach(k=>{if((co.prof[k]||'')!==VC[k]){co.hist.push({t:new Date(),u:SES.user.u,f:k,o:co.prof[k],n:VC[k]});co.prof[k]=VC[k]}});co.prof.omob=VC.mob;co.validated=D0();VC=null;toast('Thank you. Your contact details have been confirmed.');location.hash='home'}
+function qOtp(email,ok){if(!EMAIL.test(email))return toast('Enter a valid email address first.');
+ dialog(`<h3>Verify your email</h3><p class="hint" style="font-size:14px">We sent a 6-digit code to <strong>${esc(email)}</strong>. It expires in 5 minutes.</p><div class="f"><label for="qotp">Verification code</label><input id="qotp" class="in" inputmode="numeric" maxlength="6"></div><p id="qotpm" class="msg" style="color:var(--red);font-size:13px;margin:6px 0 0"></p><p class="hint">Prototype: the code is ${OTP}.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn grey" data-close>Cancel</button><button class="btn dark" data-ok>Verify</button></div>`,d=>{if($('#qotp').value.trim()===OTP){d.close();ok();toast('Email verified.')}else $('#qotpm').textContent='The code is not correct. Try again.'})}
+
+/* ---- portal events ---- */
+const QA={
+ logout:()=>{SES=null;PD=null;AMD=null;CF=null;ADR=null;VC=null;location.hash='login';toast('You have been logged out.')},
+ openReq:el=>openSvcReq(el.dataset.id),rqClear:()=>{RF={};qRender()},
+ cancelForm:el=>qConfirm('Cancel','Are you sure you want to cancel? The information you entered will not be saved.',()=>{CF=null;location.hash=el.dataset.to||'home'}),
+ pverify:el=>{const k=el.dataset.k;qOtp(PD[k],()=>{PVER[k]=PD[k];qRender()})},pfSave,pfCancel:()=>qConfirm('Cancel changes','Discard your unsaved changes?',()=>{PD=null;PVER={};qRender()}),
+ amBack:()=>{location.hash='profile'},
+ rnEdit:()=>{RNV={i:qv('rn_i'),f:qv('rn_f'),t:qv('rn_t')};RNR.edit=true;qRender();rnCheck()},rnUndo:()=>{RNV={i:qv('rn_i'),f:qv('rn_f'),t:qv('rn_t')};RNR=null;qRender();rnCheck()},amGo,
+ cardNew:()=>cardForm('new'),cardRenew:el=>cardRenew(+el.dataset.i),cardAmend:el=>cardForm('amend',SES.co.cards[+el.dataset.i]),cardCancel:el=>cardCancel(+el.dataset.i),cfGo,
+ userAdd:()=>userForm(),userEdit:el=>userForm(el.dataset.u),userTog:el=>userTog(el.dataset.u),usClear:()=>{UF={};qRender()},
+ roleAdd:()=>roleForm(null),roleEdit:el=>roleForm(+el.dataset.i),
+ aTab:el=>{ATAB=el.dataset.t;ADR=null;AQ='';qRender()},asClear:()=>{AF={};qRender()},aTog:el=>aTog(+el.dataset.i),aSave,aCancel:()=>{ADR=null;AQ='';qRender();toast('Saved values reloaded.')},
+ aAdd:el=>{const c=(ADR.kind==='broker'?BROKERS:FOREIGNS).find(x=>x.code===el.dataset.c);if(ADR.rows.some(r=>r.code===c.code))return toast('This company is already in the list.');ADR.rows.push({kind:ADR.kind,code:c.code,n:c.n,st:'Active',from:D0(),to:null,decl:'All',types:[],aci:''});AQ='';qRender()},
+ aRm:el=>{ADR.rows.splice(+el.dataset.i,1);qRender()},
+ vcOtp:el=>{const k=el.dataset.k;qOtp(VC[k],()=>{VC.ok[k]=VC[k];qRender()})},vcGo};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-pa]');if(el&&QA[el.dataset.pa]){e.preventDefault();QA[el.dataset.pa](el)}
+ const dm=e.target.closest('[data-demo]');if(dm){$('#lu').value=dm.dataset.demo;$('#lp').value=dm.dataset.pw||'Demo@2026';$('#lmsg').textContent=''}});
+document.addEventListener('submit',e=>{const id=e.target.id;
+ if(id==='loginF'){e.preventDefault();e.stopImmediatePropagation();doLogin(qv('lu'),$('#lp').value)}
+ if(id==='cpF'){e.preventDefault();doChangePwd()}
+ if(id==='fpF'){e.preventDefault();qClr();let bad=0;if(!qv('fp_u')){qErr('fp_u','Please enter your username.');bad=1}if(qv('fp_c').toUpperCase()!==fcap){qErr('fp_c','The security code is not correct.');bad=1}if(bad)return;
+  $('#fpMsg').innerHTML=`<div class="note">${ic('mail')}<span>If the details match an account, a reset link has been sent to the registered email.<br><a href="#reset"><b>Prototype: open the reset link</b></a></span></div>`}
+ if(id==='rpF'){e.preventDefault();qClr();let bad=0;if(!PWD.test($('#rp1').value)){qErr('rp1','Password does not meet the password rules.');bad=1}if($('#rp2').value!==$('#rp1').value){qErr('rp2','Passwords do not match.');bad=1}if(bad)return;toast('Your password has been reset. Please log in.');location.hash='login'}
+ if(id==='rqF'){e.preventDefault();if(qv('rq_fr')&&qv('rq_to')&&qv('rq_to')<qv('rq_fr'))return toast('Submitted To cannot be before Submitted From.');RF={t:qv('rq_t'),s:qv('rq_s'),fr:qv('rq_fr'),to:qv('rq_to')};qRender()}
+ if(id==='usF'){e.preventDefault();UF={u:qv('us_u'),n:qv('us_n'),e:qv('us_e'),r:qv('us_r'),s:qv('us_s')};qRender()}
+ if(id==='asF'){e.preventDefault();AF={k:qv('as_k'),q:qv('as_q'),s:qv('as_s')};qRender()}
+ if(id==='rnF'){e.preventDefault();rnSubmit()}},true);
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.closest('#cpF'))cpRules();
+ if(t.closest('#rnF'))rnCheck();
+ if(t.dataset.pk&&PD){PD[t.dataset.pk]=t.value}
+ if(t.dataset.cf&&CF){CF.v[t.dataset.cf]=t.value}
+ if(t.id==='cf_addr'&&CF)CF.addr=t.value;
+ if(t.dataset.vc&&VC){VC[t.dataset.vc]=t.value}
+ if(t.id==='a_q'&&ADR){AQ=t.value;$('#a_res').innerHTML=aPick(AQ,ADR.kind==='broker'?BROKERS:FOREIGNS,ADR.kind==='broker'?'broker':'company')}});
+document.addEventListener('change',e=>{const t=e.target;if(!SES)return;
+ if(t.matches('select.in'))t.classList.toggle('ph',!t.value);
+ if(t.dataset.rnr&&RNR){const s=new Set(RNR[t.dataset.rnr]);t.checked?s.add(t.value):s.delete(t.value);RNR[t.dataset.rnr]=[...s]}
+ if(t.closest('#rnF'))rnCheck();
+ if(t.dataset.pk&&PD&&/^(cEmail|em1|em2)$/.test(t.dataset.pk))qRender();
+ if(t.dataset.vc&&VC&&t.dataset.vc!=='mob')qRender();
+ if(t.id==='vc_still'&&VC)VC.still=t.checked;
+ if(CF){if(t.dataset.cff){CF.files[t.dataset.cff]=[...t.files].map(f=>f.name);qRender()}if(t.name==='cf_src'){CF.src=t.value;CF.uid='';qRender()}if(t.name==='cf_ct'){CF.ct=t.value;qRender()}if(t.dataset.cf){CF.v[t.dataset.cf]=t.value;if(t.dataset.cf==='idType')qRender()}
+  if(t.id==='cf_uid'){CF.uid=t.value;const u=SES.co.users.find(x=>x.u===t.value);if(u)Object.assign(CF.v,{fn:u.fn,sn:'',ln:u.ln,email:u.email,des:u.des,idType:u.idType,idNo:u.idNo,iss:isoD(u.iss),exp:isoD(u.exp)});qRender()}}
+ if(ADR){if(t.name==='a_set'){ADR.set=t.value;qRender()}const i=t.dataset.ar;if(i!=null){const r=ADR.rows[+i],k=t.dataset.k;if(k==='st')r.st=t.checked?'Active':'Inactive';else if(k==='from'||k==='to')r[k]=t.value?pD(t.value):null;else{r[k]=t.value;if(k==='decl')qRender()}}
+  if(t.dataset.art!=null){const r=ADR.rows[+t.dataset.art];r.types=t.checked?[...r.types,t.value]:r.types.filter(x=>x!==t.value)}if(t.dataset.arf!=null&&t.files[0])ADR.rows[+t.dataset.arf].file=t.files[0].name}});
+
+/* ---- router ---- */
+const PORTAL=['home','requests','renew','profile','amend','cards','card','assoc','users','roles','verify','changepwd'];
+function route(){
+ const h=location.hash.slice(1)||'landing';const app=$('#app');
+ if(PORTAL.includes(h)){if(!SES){location.hash='login';return}if(SES.user.must&&h!=='changepwd'){location.hash='changepwd';return}
+  if(h==='changepwd'){app.innerHTML=SES.user.must?vChangePwd():portal('home')}else{if(h!=='profile'&&h!=='amend'){PD=PD&&h==='profile'?PD:null}if(h!=='verify')VC=null;if(h!=='renew'){RNR=null;RNV={}}if(h!=='assoc'){ADR=null}PG=h;app.innerHTML=portal(h)}}
+ else if(h==='landing')app.innerHTML=vLanding();
+ else if(h==='service')app.innerHTML=vService();
+ else if(h==='forgot')app.innerHTML=vForgot();
+ else if(h==='reset')app.innerHTML=vReset();
+ else if(h==='register')app.innerHTML=vSelect();
+ else if(h==='form'){if(!S)S=blank('local');app.innerHTML=vForm()}
+ else if(h==='done'&&S)app.innerHTML=vDone();
+ else if(h==='track')app.innerHTML=vTrack();
+ else{if(SES){location.hash='home';return}app.innerHTML=vLogin()}
+ window.scrollTo(0,0);}
+let RR=0;const rerender=()=>{if(RR)return;RR=1;const y=window.scrollY;const a=document.activeElement?.id;try{$('#app').innerHTML=vForm()}finally{RR=0}window.scrollTo(0,y);if(a&&document.getElementById(a))document.getElementById(a).focus()};
+function refreshFoot(){const m=totalMissing();const b=$('#submit');if(!b)return;b.disabled=!!m;$('#left').innerHTML=m?`${m} item${m>1?'s':''} left · <button type="button" class="btn link" id="showMiss">Show me</button>`:'Ready to submit';
+ const ss=secs();const miss=ss.map(secMissing);const cur=Math.max(0,miss.findIndex(n=>n));const done=miss.filter(n=>!n).length;
+ document.querySelectorAll('[data-jump]').forEach((x,i)=>{x.className=miss[i]?(i===cur?'on':''):'dn';x.querySelector('i').innerHTML=miss[i]?i+1:ic('check','width:16px;height:16px')});
+ $('#barF').style.width=Math.round(done/ss.length*100)+'%';$('#secCount').textContent=`${done} of ${ss.length} sections complete`}
+
+/* ---- dialogs ---- */
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)};
+function dialog(html,onOk){$('#dlgBody').innerHTML=html;const d=$('#dlg');d.className='';d.showModal();d.onclick=e=>{if(e.target.matches('[data-close]'))d.close();if(e.target.matches('[data-ok]')&&onOk)onOk(d)};const i=d.querySelector('input');if(i)i.focus()}
+function otp(id){const email=S.vals[id];const sms=id==='omob';
+ if(sms&&(!S.vals.omob_cc||!/^\d{6,12}$/.test(email||''))){S.showErr=true;rerender();toast('Enter the country code and a valid mobile number first.');return}
+ if(!sms&&!EMAIL.test(email||'')){S.showErr=true;rerender();toast('Enter a valid email address first.');return}
+ dialog(`<h3>Verify your ${sms?'mobile number':'email'}</h3><p class="hint" style="font-size:14px">We sent a 6-digit code ${sms?'by SMS ':''}to <strong>${esc(sms?S.vals.omob_cc+' '+email:email)}</strong>. It expires in 5 minutes.</p><div class="f"><label for="otpIn">Verification code</label><input id="otpIn" class="in" inputmode="numeric" maxlength="6"></div><p id="otpMsg" class="msg" style="color:var(--red);font-size:13px;margin:6px 0 0"></p><p class="hint">Prototype: the code is ${OTP}.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn grey" data-close>Cancel</button><button class="btn dark" data-ok>Verify</button></div>`,d=>{
+  if($('#otpIn').value.trim()===OTP){S.verified[id]=1;d.close();rerender();toast(sms?'Mobile number verified.':'Email verified.')}else $('#otpMsg').textContent='The code is not correct. Try again.'})}
+function forgotId(){dialog(`<h3>Forgot your request ID?</h3><p class="hint" style="font-size:14px">Enter the contact person email used on the request. We email the IDs of its open requests.</p><div class="f"><label for="fe">Contact person email</label><input id="fe" class="in" type="email"></div><p id="fm" class="msg" style="color:var(--red);font-size:13px"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn grey" data-close>Cancel</button><button class="btn dark" data-ok>Send</button></div>`,d=>{
+ const e=$('#fe').value.trim();if(!EMAIL.test(e)){$('#fm').textContent='Enter a valid email address.';return}
+ const ids=Object.entries(reqs).filter(([,r])=>r.vals?.cEmail?.toLowerCase()===e.toLowerCase()).map(([k])=>k);
+ if(!ids.length){$('#fm').textContent='No request was found for this email address.';return}
+ $('#dlgBody').innerHTML=`<h3>Check your email</h3><p style="font-size:14px">We emailed the IDs of your requests to ${esc(e)}.</p><p class="hint">Prototype: matching IDs ${ids.join(', ')}. Try ops@gulfhorizon.ae.</p><div class="row" style="justify-content:flex-end"><button class="btn dark" data-close>Done</button></div>`})}
+function pay(id){const r=reqs[id];dialog(`<h3>Pay the registration fee</h3><p style="font-size:14px">Request ${id} · ${esc(r.company)}</p><div class="info"><div><span class="hint">Amount</span><b>As configured (AED)</b></div><div><span class="hint">Pay by</span><b>${r.due}</b></div></div><p class="hint">In the live system this opens the payment gateway.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn grey" data-close>Cancel</button><button class="btn dark" data-ok>Pay (prototype)</button></div>`,d=>{
+ r.status='Registered';r.code=(r.type==='local'?'AE':'FR')+'-'+Math.floor(100000+Math.random()*900000);d.close();trackRes=id;$('#tres').innerHTML=resHtml(id);toast('Payment received. Registration code and admin login issued.')})}
+
+/* ---- actions ---- */
+function saveReq(status){
+ if(!S.reqId){S.reqId=String(2026000200+Object.keys(reqs).length);S.date=today();S.due=addDays(10)}
+ if(S.vals.pwd)S.pwdKept=1;
+ const v={...S.vals};delete v.pwd;delete v.pwd2;S.vals.pwd='';S.vals.pwd2='';
+ S.status=status;
+ reqs[S.reqId]={type:S.type,status,company:v.company,saved:today(),submitted:status==='Draft'?undefined:today(),due:S.due,vals:v,verified:{...S.verified},files:{...S.files},extra:JSON.parse(JSON.stringify(S.extra)),partners:JSON.parse(JSON.stringify(S.partners)),pwdKept:S.pwdKept};}
+function openReq(id){const r=reqs[id];S=blank(r.type);Object.assign(S.vals,JSON.parse(JSON.stringify(r.vals||{})));S.verified={...r.verified};S.files={...r.files};S.extra=JSON.parse(JSON.stringify(r.extra||[]));S.partners=r.partners?.length?JSON.parse(JSON.stringify(r.partners)):[{}];S.reqId=id;S.status=r.status;S.date=r.saved||r.submitted;S.due=r.due;S.pwdKept=r.pwdKept;if(r.status==='Additional Information Requested')S.respond=r.remarks;location.hash='form';if(location.hash==='#form')route()}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.id==='ishield')return dialog(`<h3>Continue with iShield</h3><p style="font-size:14px">You are sent to iShield to sign in, then back to your Bayan ACI dashboard.</p><p class="hint">Prototype: continues as the company admin of Al Fattan General Trading LLC.</p><div class="row" style="justify-content:flex-end"><button class="btn grey" data-close>Cancel</button><button class="btn dark" data-ok>Continue</button></div>`,d=>{d.close();const f=findUser('omar.saeed');SES={co:f.co,user:f.user};location.hash='home'});
+ if(t.matches('[data-forgotid]'))return forgotId();
+ if(t.id==='goForm'){S=blank(document.querySelector('[name=rt]:checked').value);location.hash='form';return}
+ if(t.dataset.jump!=null)return document.getElementById('sec'+t.dataset.jump).scrollIntoView({behavior:'smooth'});
+ if(t.dataset.otp)return otp(t.dataset.otp);
+ if(t.dataset.chg){delete S.verified[t.dataset.chg];return rerender()}
+ if(t.id==='addP'){S.partners.push({});return rerender()}
+ if(t.id==='addX'){S.extra.push({t:'',f:''});return rerender()}
+ if(t.dataset.xrm){S.extra.splice(+t.dataset.xrm,1);return rerender()}
+ if(t.dataset.rmp){S.partners.splice(+t.dataset.rmp,1);return rerender()}
+ if(t.dataset.rmf){delete S.files[t.dataset.rmf];return rerender()}
+ if(t.id==='showMiss'){S.showErr=true;rerender();const x=document.querySelector('.f.err,.doc[style*=red]');x?.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(t.id==='cancel')return dialog(`<h3>Leave the form?</h3><p style="font-size:14px">Changes since your last save are lost.</p><div class="row" style="justify-content:flex-end"><button class="btn grey" data-close>Stay</button><button class="btn dark" data-ok>Leave</button></div>`,d=>{d.close();S=null;location.hash='service'});
+ if(t.id==='draft'){
+  if(!S.verified.cEmail){S.showErr=true;rerender();document.getElementById('w_cEmail').scrollIntoView({behavior:'smooth',block:'center'});return toast('Verify the contact person email before saving: the Request ID is sent there.')}
+  const first=!S.reqId;saveReq('Draft');rerender();
+  return dialog(`<h3>Draft saved</h3><p style="font-size:14px">${first?'Your Request ID is':'Request'} <strong>${S.reqId}</strong>${first?`. We emailed it to ${esc(S.vals.cEmail)}.`:' updated.'}</p><p class="hint">Submit before ${S.due}, or the draft is deleted (the configured number of days).</p><div class="row" style="justify-content:flex-end"><button class="btn dark" data-close>Continue editing</button></div>`)}
+ if(t.id==='submit'){if(totalMissing())return;saveReq(S.respond?'Response Received (In Progress)':'Submitted (In Progress)');location.hash='done';return}
+ if(t.dataset.pre){trackId=t.dataset.pre;trackRes=null}
+ if(t.dataset.open)return openReq(t.dataset.open);
+ if(t.dataset.pay)return pay(t.dataset.pay);
+});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='trackF'){trackId=$('#tid').value.trim();const m=$('#tmsg');
+  if(!/^\d{10}$/.test(trackId))return m.textContent='Enter the 10-digit Request ID.';
+  if($('#cap').value.trim().toUpperCase()!==cap)return m.textContent='The security code is not correct.';
+  if(!reqs[trackId]){m.textContent='No request was found with this ID.';$('#tres').innerHTML='';return}
+  m.textContent='';trackRes=trackId;$('#tres').innerHTML=resHtml(trackId)}});
+document.addEventListener('input',e=>{const t=e.target;if(!S)return;
+ if(t.dataset.f&&!t.matches('select')&&!t.hasAttribute('data-re')){S.vals[t.dataset.f]=t.value;refreshFoot()}
+ else if(t.dataset.f&&t.hasAttribute('data-re')&&!t.matches('select')){S.vals[t.dataset.f]=t.value;refreshFoot()}
+ if(t.dataset.p){S.partners[+t.dataset.p][t.dataset.k]=t.value;refreshFoot()}
+ if(t.dataset.xt){S.extra[+t.dataset.xt].t=t.value;refreshFoot()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.matches('select.in'))t.classList.toggle('ph',!t.value);if(!S&&!t.dataset.file)return;
+ if(t.dataset.f){const k=t.dataset.f;const old=S.vals[k];S.vals[k]=t.value;
+  if(k==='licType'&&old!==t.value){S.vals.licAuth='';S.vals.fz='';S.vals.roles=[];S.vals.acts=[];S.files={};if(old)toast('License type changed: authority, roles, activities and documents were cleared.')}
+  if(k==='licAuth')S.vals.fz='';
+  if(k==='licCountry')S.vals.city='';
+  if(k==='own'){S.partners=t.value==='Group'?[]:t.value==='Partnership'?[S.partners[0]||{},S.partners[1]||{}]:[S.partners[0]||{}]}
+  if(t.hasAttribute('data-re')||t.matches('select'))rerender();else refreshFoot()}
+ if(t.dataset.m){const k=t.dataset.m;const s=new Set(S.vals[k]);t.checked?s.add(t.value):s.delete(t.value);S.vals[k]=[...s];if(k==='roles'&&!S.vals.roles.length)S.vals.acts=[];rerender()}
+ if(t.dataset.cc){S.vals[t.dataset.cc+'_cc']=t.value;refreshFoot()}
+ if(t.dataset.xf&&t.files[0]){const f=t.files[0];if(f.size>5*1024*1024)return toast('The file is larger than 5 MB.');S.extra[+t.dataset.xf].f=f.name;rerender()}
+ if(t.dataset.p&&t.matches('select')){S.partners[+t.dataset.p][t.dataset.k]=t.value;refreshFoot()}
+ if(t.dataset.file&&t.files[0]){const f=t.files[0];if(f.size>5*1024*1024)return toast('The file is larger than 5 MB.');S.files[t.dataset.file]=f.name;rerender()}});
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
